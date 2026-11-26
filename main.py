@@ -6,10 +6,10 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
-from sqlalchemy import func, or_
+from sqlalchemy import func, or_, text
 from sqlalchemy.orm import Session, joinedload, aliased
 
-from database import get_db, SessionLocal
+from database import get_db, SessionLocal, engine
 from models import User, Message, Organization, OrganizationGrant, Chat, ChatMember, ChatContact, MessageAttachment
 
 os.makedirs("uploads", exist_ok=True)
@@ -17,6 +17,16 @@ os.makedirs("uploads", exist_ok=True)
 app = FastAPI()
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 templates = Jinja2Templates(directory="templates")
+
+
+@app.on_event("startup")
+def run_startup_migrations():
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "ALTER TABLE chats ADD COLUMN IF NOT EXISTS created_by VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL"
+            )
+        )
 
 
 class ConnectionManager:
@@ -410,6 +420,200 @@ def toggle_pin_chat(
     member.is_pinned = not member.is_pinned
     db.commit()
     return {"chat_id": chat_id, "is_pinned": member.is_pinned}
+
+
+def can_manage_group(chat: Chat, current_user: User) -> bool:
+    if current_user.role == "owner":
+        return True
+    if chat.created_by is not None and str(chat.created_by) == str(current_user.id):
+        return True
+    return False
+
+
+@app.get("/api/chats/{chat_id}/members")
+def get_chat_members(
+    chat_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    user = get_current_user(request, db)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
+    chat = db.query(Chat).filter(Chat.id == chat_id).first()
+    if not chat:
+        raise HTTPException(status_code=404, detail="Chat not found")
+
+    membership = (
+        db.query(ChatMember)
+        .filter(ChatMember.chat_id == chat_id, ChatMember.user_id == user.id)
+        .first()
+    )
+    if not membership:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    members = (
+        db.query(User)
+        .options(joinedload(User.access_role))
+        .join(ChatMember, ChatMember.user_id == User.id)
+        .filter(ChatMember.chat_id == chat_id)
+        .order_by(User.display_name.asc())
+        .all()
+    )
+
+    online_ids = set(manager.active_connections.keys())
+    return {
+        "can_manage": can_manage_group(chat, user),
+        "members": [
+            {
+                "id": u.id,
+                "display_name": u.display_name,
+                "login": u.login,
+                "role_name": u.access_role.name if u.access_role else u.role,
+                "company_name": get_user_company(db, u.id),
+                "is_online": u.id in online_ids,
+                "is_creator": chat.created_by is not None and str(u.id) == str(chat.created_by),
+            }
+            for u in members
+        ],
+    }
+
+
+class AddChatMemberRequest(BaseModel):
+    user_id: str
+
+
+@app.post("/api/chats/{chat_id}/members")
+def add_chat_member(
+    chat_id: int,
+    body: AddChatMemberRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    user = get_current_user(request, db)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
+    chat = db.query(Chat).filter(Chat.id == chat_id).first()
+    if not chat:
+        raise HTTPException(status_code=404, detail="Chat not found")
+    if chat.type != "group":
+        raise HTTPException(status_code=400, detail="Not a group chat")
+
+    membership = (
+        db.query(ChatMember)
+        .filter(ChatMember.chat_id == chat_id, ChatMember.user_id == user.id)
+        .first()
+    )
+    if not membership:
+        raise HTTPException(status_code=403, detail="Access denied")
+    if not can_manage_group(chat, user):
+        raise HTTPException(status_code=403, detail="Недостаточно прав для добавления участников")
+
+    target_user = (
+        db.query(User)
+        .filter(User.id == body.user_id, User.active == True, User.archived == False)
+        .first()
+    )
+    if not target_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    existing = (
+        db.query(ChatMember)
+        .filter(ChatMember.chat_id == chat_id, ChatMember.user_id == body.user_id)
+        .first()
+    )
+    if existing:
+        return {"status": "ok", "user_id": body.user_id, "already_member": True}
+
+    db.add(ChatMember(chat_id=chat_id, user_id=body.user_id))
+    db.commit()
+    return {"status": "ok", "user_id": body.user_id}
+
+
+def delete_chat_and_data(db: Session, chat: Chat):
+    msg_ids = [m.id for m in db.query(Message.id).filter(Message.chat_id == chat.id).all()]
+    if msg_ids:
+        db.query(MessageAttachment).filter(MessageAttachment.message_id.in_(msg_ids)).delete(
+            synchronize_session=False
+        )
+        db.query(Message).filter(Message.chat_id == chat.id).delete(synchronize_session=False)
+    db.query(ChatMember).filter(ChatMember.chat_id == chat.id).delete(synchronize_session=False)
+    db.delete(chat)
+
+
+@app.delete("/api/chats/{chat_id}/members/{member_user_id}")
+def remove_chat_member(
+    chat_id: int,
+    member_user_id: str,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    user = get_current_user(request, db)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
+    chat = db.query(Chat).filter(Chat.id == chat_id).first()
+    if not chat:
+        raise HTTPException(status_code=404, detail="Chat not found")
+    if chat.type != "group":
+        raise HTTPException(status_code=400, detail="Not a group chat")
+
+    membership = (
+        db.query(ChatMember)
+        .filter(ChatMember.chat_id == chat_id, ChatMember.user_id == user.id)
+        .first()
+    )
+    if not membership:
+        raise HTTPException(status_code=403, detail="Access denied")
+    if str(member_user_id) != str(user.id) and not can_manage_group(chat, user):
+        raise HTTPException(status_code=403, detail="Недостаточно прав для удаления участников")
+
+    (
+        db.query(ChatMember)
+        .filter(ChatMember.chat_id == chat_id, ChatMember.user_id == member_user_id)
+        .delete()
+    )
+
+    remaining_members = (
+        db.query(ChatMember, User)
+        .join(User, User.id == ChatMember.user_id)
+        .filter(ChatMember.chat_id == chat_id)
+        .order_by(ChatMember.joined_at.asc())
+        .all()
+    )
+    if not remaining_members:
+        delete_chat_and_data(db, chat)
+    elif chat.created_by is not None and str(member_user_id) == str(chat.created_by):
+        owner_member = next((u for _, u in remaining_members if u.role == "owner"), None)
+        new_creator = owner_member if owner_member else remaining_members[0][1]
+        chat.created_by = new_creator.id
+
+    db.commit()
+    return {"status": "ok"}
+
+
+@app.delete("/api/chats/{chat_id}")
+def delete_group_chat(
+    chat_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    user = get_current_user(request, db)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
+    chat = db.query(Chat).filter(Chat.id == chat_id).first()
+    if not chat:
+        raise HTTPException(status_code=404, detail="Chat not found")
+    if chat.type != "group":
+        raise HTTPException(status_code=400, detail="Not a group chat")
+    if not can_manage_group(chat, user):
+        raise HTTPException(status_code=403, detail="Недостаточно прав для удаления группы")
+
+    delete_chat_and_data(db, chat)
+    db.commit()
+    return {"ok": True}
 
 
 @app.get("/api/chats/{chat_id}/messages")

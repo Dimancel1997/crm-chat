@@ -44,7 +44,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 h-screen flex flex-col antialiased">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 h-[100dvh] w-full max-w-full overflow-hidden flex flex-col antialiased">
     <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0 overflow-x-hidden">
         <div class="px-3 md:px-6 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
@@ -53,13 +53,13 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                     </svg>
                 </div>
-                <span class="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100 truncate">CRM Chat</span>
-                <div class="h-4 w-px bg-slate-200 dark:bg-slate-800 mx-1"></div>
+                <span class="hidden sm:inline text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100 truncate">CRM Chat</span>
+                <div class="hidden md:block h-4 w-px bg-slate-200 dark:bg-slate-800 mx-1"></div>
                 <button
                     id="toggle-sidebar-btn"
                     type="button"
                     title="Свернуть/развернуть панель"
-                    class="inline-flex p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                    class="hidden md:inline-flex p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
@@ -69,7 +69,7 @@
                     id="swap-sidebar-btn"
                     type="button"
                     title="Поменять сторону панели"
-                    class="inline-flex p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                    class="hidden md:inline-flex p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
@@ -114,33 +114,24 @@
         </div>
     </header>
 
-    <div id="main-layout" class="relative flex-1 flex flex-row min-h-0">
-        <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/40 z-40"></div>
-        <aside id="chat-sidebar" class="w-[72px] md:w-auto bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0 overflow-hidden transition-[width] duration-200">
-            <div id="sidebar-header" class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Чаты</span>
-                <div class="flex items-center gap-1.5">
-                    <button
-                        id="open-group-modal-btn"
-                        type="button"
-                        class="px-2.5 py-1 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg transition-colors"
-                    >
-                        + Создать группу
-                    </button>
-                    <button
-                        id="close-mobile-sidebar-btn"
-                        type="button"
-                        title="Закрыть панель"
-                        class="md:hidden px-2 py-1 text-base leading-none font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
-                    >
-                        &times;
-                    </button>
+    <div id="main-layout" class="relative flex-1 flex flex-row min-h-0 w-full max-w-full overflow-hidden">
+        <aside id="chat-sidebar" class="w-full md:w-auto bg-white dark:bg-slate-900 md:border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0 overflow-hidden transition-[width] duration-200">
+            <div class="flex-1 overflow-y-auto pb-24 md:pb-0">
+                <div id="sidebar-chats-section">
+                    <div id="sidebar-header" class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Чаты</span>
+                        <button
+                            id="open-group-modal-btn"
+                            type="button"
+                            class="px-2.5 py-1 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg transition-colors"
+                        >
+                            + Создать группу
+                        </button>
+                    </div>
+                    <ul id="chat-list" class="divide-y divide-slate-100 dark:divide-slate-800"></ul>
                 </div>
-            </div>
-            <div class="flex-1 overflow-y-auto">
-                <ul id="chat-list" class="divide-y divide-slate-100 dark:divide-slate-800"></ul>
 
-                <div id="sidebar-users-section">
+                <div id="sidebar-users-section" class="hidden md:block">
                     <div class="px-4 py-2.5 border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 space-y-2">
                         <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">
                             Сотрудники и контакты
@@ -178,11 +169,34 @@
                     <ul id="user-list" class="divide-y divide-slate-100 dark:divide-slate-800"></ul>
                 </div>
             </div>
+
+            <nav id="mobile-tabbar" class="md:hidden fixed bottom-4 left-4 right-4 z-30 flex justify-around items-center h-14 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md shadow-lg border border-slate-200/80 dark:border-slate-700/80">
+                <button
+                    type="button"
+                    data-mobile-tab="chats"
+                    class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 px-6 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 transition-colors"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    <span>Чаты</span>
+                </button>
+                <button
+                    type="button"
+                    data-mobile-tab="contacts"
+                    class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 px-6 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                    </svg>
+                    <span>Контакты</span>
+                </button>
+            </nav>
         </aside>
 
         <div id="sidebar-resizer" class="hidden md:block w-1 bg-transparent hover:bg-slate-300 dark:hover:bg-slate-700 active:bg-slate-400 dark:active:bg-slate-600 cursor-col-resize shrink-0 transition-colors"></div>
 
-        <main id="chat-area" class="flex relative flex-1 flex-col bg-slate-50 dark:bg-slate-950 min-w-0">
+        <main id="chat-area" class="hidden md:flex relative flex-1 flex-col bg-slate-50 dark:bg-slate-950 min-w-0 overflow-x-hidden">
             <div id="drop-overlay" class="hidden absolute inset-0 z-40 bg-slate-900/10 dark:bg-slate-950/60 backdrop-blur-[1px] p-4 pointer-events-none">
                 <div class="w-full h-full border-2 border-dashed border-slate-500 dark:border-slate-600 rounded-2xl bg-white/80 dark:bg-slate-900/90 flex flex-col items-center justify-center text-center">
                     <div class="text-2xl mb-2">📎</div>
@@ -190,9 +204,17 @@
                 </div>
             </div>
             <div id="chat-header" class="hidden px-4 md:px-6 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3 shrink-0">
+                <button
+                    id="mobile-back-btn"
+                    type="button"
+                    title="Назад к чатам"
+                    class="md:hidden px-2 py-1 text-base font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg shrink-0"
+                >
+                    ←
+                </button>
                 <div id="chat-header-avatar" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center shrink-0"></div>
                 <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2 min-w-0">
+                    <div id="chat-header-trigger" class="inline-flex items-center gap-2 max-w-full min-w-0">
                         <span id="chat-header-name" class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate"></span>
                         <span id="chat-header-company" class="px-2 py-0.5 text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-full shrink-0"></span>
                     </div>
@@ -200,7 +222,7 @@
                 </div>
             </div>
 
-            <div id="messages" class="flex-1 overflow-y-auto px-6 py-5 space-y-3">
+            <div id="messages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-1.5 bg-slate-50/80 dark:bg-slate-950">
                 <div id="empty-state" class="h-full flex flex-col items-center justify-center text-center">
                     <div class="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-400 flex items-center justify-center mb-3 shadow-sm">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -225,14 +247,14 @@
                         <div id="upload-progress-bar" class="h-full bg-blue-500 transition-all duration-150" style="width: 0%;"></div>
                     </div>
                 </div>
-                <form id="message-form" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2 flex items-center gap-2 shadow-sm">
+                <form id="message-form" class="w-full min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2 sm:px-4 py-2 flex items-center gap-2 shadow-sm">
                     <input id="file-input" type="file" class="hidden">
                     <button
                         id="attach-btn"
                         type="button"
                         disabled
                         title="Прикрепить файл"
-                        class="px-2.5 py-2 text-base text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        class="px-2 sm:px-2.5 py-2 text-base text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         📎
                     </button>
@@ -241,19 +263,19 @@
                         type="text"
                         placeholder="Введите сообщение..."
                         disabled
-                        class="flex-1 px-3 py-1.5 text-sm bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none disabled:text-slate-400"
+                        class="min-w-0 flex-1 w-full px-2 sm:px-3 py-1.5 text-sm bg-transparent text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none disabled:text-slate-400"
                     >
                     <button
                         id="send-button"
                         type="submit"
                         disabled
-                        class="px-3.5 py-2 text-sm font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg inline-flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        class="px-3 sm:px-3.5 py-2 text-sm font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg inline-flex items-center gap-1.5 shrink-0 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         <svg id="send-spinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                         </svg>
-                        <span id="send-label">Отправить</span>
+                        <span id="send-label" class="hidden sm:inline">Отправить</span>
                         <svg id="send-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                         </svg>
@@ -312,6 +334,50 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <div id="members-modal" class="hidden fixed inset-0 bg-slate-900/50 dark:bg-slate-950/75 flex items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-md overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                <h2 id="members-modal-title" class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">Участники группы</h2>
+                <button id="close-members-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none shrink-0">&times;</button>
+            </div>
+            <div id="add-member-section" class="hidden px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 shrink-0 space-y-2">
+                <button
+                    id="toggle-add-member-btn"
+                    type="button"
+                    class="w-full px-3 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-950/70 border border-blue-200/70 dark:border-blue-800/60 rounded-lg transition-colors text-center"
+                >
+                    + Добавить участника
+                </button>
+                <div id="add-member-panel" class="hidden space-y-2">
+                    <input
+                        id="add-member-search"
+                        type="text"
+                        placeholder="Поиск по имени или логину..."
+                        class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 rounded-lg focus:outline-none focus:border-slate-900 dark:focus:border-blue-500"
+                    >
+                    <div id="add-member-results" class="max-h-40 overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg divide-y divide-slate-100 dark:divide-slate-800"></div>
+                </div>
+            </div>
+            <div id="members-modal-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
+            <div class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 shrink-0 flex items-center gap-2">
+                <button
+                    id="leave-group-btn"
+                    type="button"
+                    class="flex-1 px-3 py-2 text-xs font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-950/60 border border-red-200/80 dark:border-red-900/50 rounded-lg transition-colors"
+                >
+                    Покинуть группу
+                </button>
+                <button
+                    id="delete-group-btn"
+                    type="button"
+                    class="hidden flex-1 px-3 py-2 text-xs font-medium text-white bg-red-600 hover:bg-red-500 rounded-lg transition-colors"
+                >
+                    Удалить группу
+                </button>
+            </div>
         </div>
     </div>
 
@@ -636,43 +702,72 @@
             }
 
             const isOwn = msg.sender_id === currentUserId;
+            const attachments = Array.isArray(msg.attachments) ? msg.attachments : [];
+            const hasOnlyImages =
+                !msg.text &&
+                attachments.length > 0 &&
+                attachments.every((att) => att.mime_type && att.mime_type.startsWith('image/'));
+            const hasDocuments = attachments.some(
+                (att) => !(att.mime_type && att.mime_type.startsWith('image/'))
+            );
+            const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
             const wrapper = document.createElement('div');
             wrapper.className = `flex ${isOwn ? 'justify-end' : 'justify-start'}`;
 
             const bubble = document.createElement('div');
-            bubble.className = isOwn
-                ? 'max-w-md px-4 py-2.5 bg-slate-900 dark:bg-blue-600 text-white rounded-2xl rounded-br-sm text-sm shadow-sm'
-                : 'max-w-md px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-2xl rounded-bl-sm text-sm shadow-sm';
+            if (hasOnlyImages) {
+                bubble.className = 'max-w-[85%] sm:max-w-[75%] break-words overflow-hidden bg-transparent border-0 p-0 shadow-none';
+            } else {
+                const padClass = hasDocuments ? 'p-2' : 'px-3 py-1.5';
+                bubble.className = isOwn
+                    ? `max-w-[85%] sm:max-w-[75%] break-words overflow-hidden ${padClass} bg-blue-500/10 text-slate-900 border border-blue-200/70 backdrop-blur-sm dark:bg-blue-600/80 dark:text-white dark:border-blue-500/30 rounded-2xl rounded-br-sm text-sm leading-snug shadow-sm`
+                    : `max-w-[85%] sm:max-w-[75%] break-words overflow-hidden ${padClass} bg-white/90 text-slate-900 border border-slate-200/80 shadow-xs dark:bg-slate-800/90 dark:text-slate-100 dark:border-slate-700/80 rounded-2xl rounded-bl-sm text-sm leading-snug shadow-sm`;
+            }
 
             if (!isOwn) {
                 const senderEl = document.createElement('div');
-                senderEl.className = 'text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1';
+                senderEl.className = hasOnlyImages
+                    ? 'text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1 px-1'
+                    : 'text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5';
                 senderEl.textContent = `${msg.sender_name} · ${msg.sender_company || 'Без компании'}`;
                 bubble.appendChild(senderEl);
             }
 
-            if (Array.isArray(msg.attachments) && msg.attachments.length > 0) {
+            if (attachments.length > 0) {
                 const attContainer = document.createElement('div');
-                attContainer.className = msg.text ? 'space-y-2 mb-2' : 'space-y-2';
+                attContainer.className = msg.text ? 'space-y-1.5 mb-1.5' : 'space-y-1.5';
 
-                msg.attachments.forEach((att) => {
+                attachments.forEach((att) => {
                     if (att.mime_type && att.mime_type.startsWith('image/')) {
+                        const imgWrap = document.createElement('div');
+                        imgWrap.className = 'relative inline-block overflow-hidden rounded-2xl shadow-sm';
+
                         const img = document.createElement('img');
                         img.src = att.file_url;
                         img.alt = att.file_name;
-                        img.className = 'rounded-lg max-w-xs max-h-64 object-cover cursor-pointer';
+                        img.className = 'max-w-full w-auto max-h-72 object-contain rounded-2xl cursor-pointer block';
                         img.addEventListener('click', () => {
                             window.open(att.file_url, '_blank');
                         });
-                        attContainer.appendChild(img);
+                        imgWrap.appendChild(img);
+
+                        if (hasOnlyImages) {
+                            const overlayTime = document.createElement('span');
+                            overlayTime.className = 'absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/55 text-white text-[11px] leading-none backdrop-blur-sm';
+                            overlayTime.textContent = time;
+                            imgWrap.appendChild(overlayTime);
+                        }
+
+                        attContainer.appendChild(imgWrap);
                     } else {
                         const link = document.createElement('a');
                         link.href = att.file_url;
                         link.target = '_blank';
                         link.download = att.file_name;
                         link.className = isOwn
-                            ? 'flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800 dark:bg-blue-700/60 hover:bg-slate-700 dark:hover:bg-blue-700 border border-slate-700 dark:border-blue-500/50 transition-colors'
-                            : 'flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors';
+                            ? 'flex items-center gap-2 p-2 rounded-xl bg-white/70 dark:bg-slate-900/40 hover:bg-white/90 dark:hover:bg-slate-900/60 border border-blue-200/70 dark:border-blue-400/30 transition-colors'
+                            : 'flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors';
 
                         const icon = document.createElement('span');
                         icon.className = 'text-lg shrink-0';
@@ -686,7 +781,7 @@
                         fname.textContent = att.file_name;
 
                         const fsize = document.createElement('div');
-                        fsize.className = 'text-[11px] text-slate-400';
+                        fsize.className = 'text-[11px] text-slate-500 dark:text-slate-400';
                         fsize.textContent = formatFileSize(att.file_size || 0);
 
                         meta.appendChild(fname);
@@ -701,18 +796,27 @@
             }
 
             if (msg.text) {
-                const textEl = document.createElement('div');
-                textEl.className = 'whitespace-pre-wrap break-words leading-relaxed';
+                const textRow = document.createElement('div');
+                textRow.className = 'flex items-end justify-between gap-2 flex-wrap';
+
+                const textEl = document.createElement('span');
+                textEl.className = 'whitespace-pre-wrap break-words leading-snug';
                 textEl.textContent = msg.text;
-                bubble.appendChild(textEl);
+
+                const timeEl = document.createElement('span');
+                timeEl.className = `text-[10px] leading-none opacity-70 ml-auto shrink-0 pb-0.5 ${isOwn ? 'text-slate-500 dark:text-blue-100/80' : 'text-slate-400'}`;
+                timeEl.textContent = time;
+
+                textRow.appendChild(textEl);
+                textRow.appendChild(timeEl);
+                bubble.appendChild(textRow);
+            } else if (!hasOnlyImages) {
+                const timeEl = document.createElement('div');
+                timeEl.className = `text-[10px] leading-none opacity-70 mt-1 text-right ${isOwn ? 'text-slate-500 dark:text-blue-100/80' : 'text-slate-400'}`;
+                timeEl.textContent = time;
+                bubble.appendChild(timeEl);
             }
 
-            const timeEl = document.createElement('div');
-            timeEl.className = `text-[11px] mt-1 ${isOwn ? 'text-slate-400 dark:text-blue-100 text-right' : 'text-slate-400 text-left'}`;
-            const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            timeEl.textContent = time;
-
-            bubble.appendChild(timeEl);
             wrapper.appendChild(bubble);
             messagesEl.appendChild(wrapper);
             messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -734,11 +838,18 @@
             chatHeaderCompany.textContent = chat.type === 'group'
                 ? `${chat.members_count} участн.`
                 : chat.company_name;
-            chatHeader.classList.remove('hidden');
 
-            if (window.innerWidth < 768 && mobileExpanded) {
-                closeMobileSidebar();
+            const chatHeaderTrigger = document.getElementById('chat-header-trigger');
+            if (chat.type === 'group') {
+                chatHeaderTrigger.classList.add('cursor-pointer', 'hover:opacity-80');
+                chatHeaderTrigger.title = 'Участники группы';
+            } else {
+                chatHeaderTrigger.classList.remove('cursor-pointer', 'hover:opacity-80');
+                chatHeaderTrigger.removeAttribute('title');
             }
+
+            chatHeader.classList.remove('hidden');
+            applySidebarLayout();
 
             messageInput.disabled = false;
             sendButton.disabled = false;
@@ -753,6 +864,274 @@
             messagesEl.innerHTML = '';
             history.forEach(renderMessage);
         }
+
+        async function openDirectChat(userId) {
+            const res = await fetch(`/api/chats/direct/${encodeURIComponent(userId)}`, {
+                method: 'POST',
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            await loadChats();
+            await selectChat(data.chat_id);
+        }
+
+        const membersModal = document.getElementById('members-modal');
+        const membersModalTitle = document.getElementById('members-modal-title');
+        const membersModalList = document.getElementById('members-modal-list');
+        const closeMembersModalBtn = document.getElementById('close-members-modal-btn');
+        const chatHeaderTriggerEl = document.getElementById('chat-header-trigger');
+        const addMemberSection = document.getElementById('add-member-section');
+        const toggleAddMemberBtn = document.getElementById('toggle-add-member-btn');
+        const addMemberPanel = document.getElementById('add-member-panel');
+        const addMemberSearch = document.getElementById('add-member-search');
+        const addMemberResults = document.getElementById('add-member-results');
+        const leaveGroupBtn = document.getElementById('leave-group-btn');
+        const deleteGroupBtn = document.getElementById('delete-group-btn');
+        let currentGroupMemberIds = new Set();
+        let addMemberSearchTimer = null;
+
+        function closeMembersModal() {
+            membersModal.classList.add('hidden');
+            addMemberPanel.classList.add('hidden');
+            addMemberSearch.value = '';
+            addMemberResults.innerHTML = '';
+        }
+
+        closeMembersModalBtn.addEventListener('click', closeMembersModal);
+        membersModal.addEventListener('click', (e) => {
+            if (e.target === membersModal) closeMembersModal();
+        });
+
+        async function loadAvailableUsersForGroup() {
+            const search = addMemberSearch.value.trim();
+            const params = new URLSearchParams({ scope: 'all', search });
+            const res = await fetch(`/api/users?${params.toString()}`);
+            if (!res.ok) return;
+            const users = await res.json();
+            const available = users.filter((u) => !currentGroupMemberIds.has(String(u.id)));
+
+            addMemberResults.innerHTML = '';
+            if (available.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'px-3 py-2.5 text-xs text-slate-400 text-center';
+                empty.textContent = 'Нет доступных пользователей';
+                addMemberResults.appendChild(empty);
+                return;
+            }
+
+            available.forEach((u) => {
+                const row = document.createElement('div');
+                row.className = 'px-3 py-2 flex items-center justify-between gap-2';
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+
+                const nameEl = document.createElement('div');
+                nameEl.className = 'text-xs font-medium text-slate-900 dark:text-slate-100 truncate';
+                nameEl.textContent = u.display_name;
+
+                const subEl = document.createElement('div');
+                subEl.className = 'text-[11px] text-slate-500 dark:text-slate-400 truncate';
+                subEl.textContent = `${u.company_name} · ${u.role_name}`;
+
+                info.appendChild(nameEl);
+                info.appendChild(subEl);
+
+                const addBtn = document.createElement('button');
+                addBtn.type = 'button';
+                addBtn.className = 'shrink-0 px-2.5 py-1 text-[11px] font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-md transition-colors';
+                addBtn.textContent = 'Добавить';
+                addBtn.addEventListener('click', async () => {
+                    const addRes = await fetch(`/api/chats/${activeChatId}/members`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ user_id: u.id }),
+                    });
+                    if (addRes.ok) {
+                        await refreshGroupMembersModal();
+                        await loadChats();
+                        await loadAvailableUsersForGroup();
+                    }
+                });
+
+                row.appendChild(info);
+                row.appendChild(addBtn);
+                addMemberResults.appendChild(row);
+            });
+        }
+
+        async function refreshGroupMembersModal() {
+            if (!activeChatId) return;
+            const chat = chatsCache.find((c) => c.id === activeChatId);
+            if (!chat || chat.type !== 'group') return;
+
+            const res = await fetch(`/api/chats/${activeChatId}/members`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const canManage = Boolean(data.can_manage);
+            const members = Array.isArray(data.members) ? data.members : [];
+
+            addMemberSection.classList.toggle('hidden', !canManage);
+            deleteGroupBtn.classList.toggle('hidden', !canManage);
+            if (!canManage) {
+                addMemberPanel.classList.add('hidden');
+            }
+
+            currentGroupMemberIds = new Set(members.map((m) => String(m.id)));
+            membersModalTitle.textContent = `${chat.name} (${members.length})`;
+            chatHeaderCompany.textContent = `${members.length} участн.`;
+            membersModalList.innerHTML = '';
+
+            members.forEach((m) => {
+                const isSelf = String(m.id) === String(currentUserId);
+                const item = document.createElement('div');
+                item.className = `px-4 py-3 flex items-center gap-3 transition-colors ${
+                    isSelf
+                        ? 'opacity-90'
+                        : 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/70'
+                }`;
+
+                const avatarWrap = document.createElement('div');
+                avatarWrap.className = 'relative shrink-0';
+
+                const avatar = document.createElement('div');
+                avatar.className = `w-9 h-9 rounded-full text-xs font-semibold flex items-center justify-center ${getAvatarColor(m.id)}`;
+                avatar.textContent = (m.display_name || '?').slice(0, 2).toUpperCase();
+
+                const isOnline = Boolean(m.is_online || onlineUsers.has(m.id));
+                const dot = document.createElement('span');
+                dot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-slate-900 ${
+                    isOnline ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
+                }`;
+
+                avatarWrap.appendChild(avatar);
+                avatarWrap.appendChild(dot);
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+
+                const nameRow = document.createElement('div');
+                nameRow.className = 'flex items-center gap-1.5 min-w-0';
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'text-sm font-medium text-slate-900 dark:text-slate-100 truncate';
+                nameEl.textContent = m.display_name;
+                nameRow.appendChild(nameEl);
+
+                if (isSelf) {
+                    const selfBadge = document.createElement('span');
+                    selfBadge.className = 'text-xs font-medium text-blue-600 dark:text-blue-400 shrink-0';
+                    selfBadge.textContent = '(вы)';
+                    nameRow.appendChild(selfBadge);
+                }
+
+                if (m.is_creator) {
+                    const creatorBadge = document.createElement('span');
+                    creatorBadge.className = 'px-1.5 py-0.5 text-[10px] font-medium bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 rounded-full shrink-0';
+                    creatorBadge.textContent = 'создатель';
+                    nameRow.appendChild(creatorBadge);
+                }
+
+                const subEl = document.createElement('div');
+                subEl.className = 'text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5';
+                subEl.textContent = `${m.company_name} · ${m.role_name}`;
+
+                info.appendChild(nameRow);
+                info.appendChild(subEl);
+
+                item.appendChild(avatarWrap);
+                item.appendChild(info);
+
+                if (!isSelf) {
+                    if (canManage) {
+                        const removeBtn = document.createElement('button');
+                        removeBtn.type = 'button';
+                        removeBtn.title = 'Удалить из группы';
+                        removeBtn.className = 'shrink-0 p-1.5 text-xs font-medium text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors';
+                        removeBtn.textContent = '✕';
+                        removeBtn.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            if (!confirm('Удалить участника из группы?')) return;
+                            const delRes = await fetch(`/api/chats/${activeChatId}/members/${encodeURIComponent(m.id)}`, {
+                                method: 'DELETE',
+                            });
+                            if (delRes.ok) {
+                                await refreshGroupMembersModal();
+                                await loadChats();
+                                if (!addMemberPanel.classList.contains('hidden')) {
+                                    await loadAvailableUsersForGroup();
+                                }
+                            }
+                        });
+                        item.appendChild(removeBtn);
+                    }
+
+                    item.addEventListener('click', async () => {
+                        closeMembersModal();
+                        await openDirectChat(m.id);
+                    });
+                }
+
+                membersModalList.appendChild(item);
+            });
+        }
+
+        toggleAddMemberBtn.addEventListener('click', async () => {
+            const isOpening = addMemberPanel.classList.contains('hidden');
+            addMemberPanel.classList.toggle('hidden');
+            if (isOpening) {
+                addMemberSearch.focus();
+                await loadAvailableUsersForGroup();
+            }
+        });
+
+        addMemberSearch.addEventListener('input', () => {
+            if (addMemberSearchTimer) clearTimeout(addMemberSearchTimer);
+            addMemberSearchTimer = setTimeout(loadAvailableUsersForGroup, 200);
+        });
+
+        async function resetActiveChatAfterExit() {
+            closeMembersModal();
+            activeChatId = null;
+            hideTypingIndicator();
+            chatHeader.classList.add('hidden');
+            messagesEl.innerHTML = '';
+            messageInput.disabled = true;
+            sendButton.disabled = true;
+            attachBtn.disabled = true;
+            window.history.replaceState(null, '', window.location.pathname);
+            await loadChats();
+            applySidebarLayout();
+        }
+
+        leaveGroupBtn.addEventListener('click', async () => {
+            if (!activeChatId) return;
+            if (!confirm('Покинуть эту группу?')) return;
+            const res = await fetch(`/api/chats/${activeChatId}/members/${encodeURIComponent(currentUserId)}`, {
+                method: 'DELETE',
+            });
+            if (!res.ok) return;
+            await resetActiveChatAfterExit();
+        });
+
+        deleteGroupBtn.addEventListener('click', async () => {
+            if (!activeChatId) return;
+            if (!confirm('Удалить группу и всю переписку для всех участников?')) return;
+            const res = await fetch(`/api/chats/${activeChatId}`, {
+                method: 'DELETE',
+            });
+            if (!res.ok) return;
+            await resetActiveChatAfterExit();
+        });
+
+        chatHeaderTriggerEl.addEventListener('click', async () => {
+            if (!activeChatId) return;
+            const chat = chatsCache.find((c) => c.id === activeChatId);
+            if (!chat || chat.type !== 'group') return;
+
+            await refreshGroupMembersModal();
+            membersModal.classList.remove('hidden');
+        });
 
         async function loadUsers() {
             const search = userSearchInput.value.trim();
@@ -844,13 +1223,7 @@
                 }
 
                 row.addEventListener('click', async () => {
-                    const res = await fetch(`/api/chats/direct/${encodeURIComponent(u.id)}`, {
-                        method: 'POST',
-                    });
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    await loadChats();
-                    await selectChat(data.chat_id);
+                    await openDirectChat(u.id);
                 });
 
                 li.appendChild(row);
@@ -950,11 +1323,13 @@
                 sendButton.classList.add('opacity-60', 'cursor-not-allowed');
                 sendSpinner.classList.remove('hidden');
                 sendIcon.classList.add('hidden');
+                sendLabel.classList.remove('hidden', 'sm:inline');
                 sendLabel.textContent = labelText;
             } else {
                 sendButton.classList.remove('opacity-60', 'cursor-not-allowed');
                 sendSpinner.classList.add('hidden');
                 sendIcon.classList.remove('hidden');
+                sendLabel.classList.add('hidden', 'sm:inline');
                 sendLabel.textContent = 'Отправить';
                 uploadProgressWrap.classList.add('hidden');
                 uploadProgressBar.style.width = '0%';
@@ -1227,11 +1602,14 @@
             };
         }
 
-        // Настройки боковой панели (компактный режим, ширина, сторона)
+        // Настройки боковой панели (десктоп: компактный режим, ширина, сторона; мобильный: экраны и таббар)
         const mainLayout = document.getElementById('main-layout');
         const sidebarEl = document.getElementById('chat-sidebar');
-        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
-        const closeMobileSidebarBtn = document.getElementById('close-mobile-sidebar-btn');
+        const sidebarChatsSection = document.getElementById('sidebar-chats-section');
+        const sidebarUsersSection = document.getElementById('sidebar-users-section');
+        const mobileTabbar = document.getElementById('mobile-tabbar');
+        const mobileTabBtns = document.querySelectorAll('.mobile-tab-btn');
+        const mobileBackBtn = document.getElementById('mobile-back-btn');
         const sidebarResizer = document.getElementById('sidebar-resizer');
         const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
         const swapSidebarBtn = document.getElementById('swap-sidebar-btn');
@@ -1240,16 +1618,62 @@
         let sidebarWidth = Number(localStorage.getItem('chat_sidebar_width')) || 320;
         sidebarWidth = Math.min(520, Math.max(240, sidebarWidth));
         let sidebarSide = localStorage.getItem('chat_sidebar_side') === 'right' ? 'right' : 'left';
-        let mobileExpanded = false;
+        let mobileTab = 'chats';
 
-        function closeMobileSidebar() {
-            if (!mobileExpanded) return;
-            mobileExpanded = false;
-            applySidebarLayout();
+        function applyMobileTab() {
+            if (mobileTab === 'chats') {
+                sidebarChatsSection.classList.remove('hidden');
+                sidebarUsersSection.classList.add('hidden', 'md:block');
+            } else {
+                sidebarChatsSection.classList.add('hidden', 'md:block');
+                sidebarUsersSection.classList.remove('hidden');
+            }
+            mobileTabBtns.forEach((btn) => {
+                const isActive = btn.dataset.mobileTab === mobileTab;
+                btn.classList.toggle('text-blue-600', isActive);
+                btn.classList.toggle('dark:text-blue-400', isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+                btn.classList.toggle('dark:text-slate-400', !isActive);
+            });
         }
 
         function applySidebarLayout() {
             const isMobile = window.innerWidth < 768;
+
+            sidebarEl.classList.remove(
+                'sidebar-compact',
+                'border-r',
+                'border-l',
+                'hidden',
+                'flex',
+                'w-full'
+            );
+            chatArea.classList.remove('hidden', 'flex', 'w-full');
+
+            if (isMobile) {
+                mainLayout.classList.remove('flex-row-reverse');
+                mainLayout.classList.add('flex-row');
+                sidebarResizer.classList.add('hidden');
+                sidebarEl.style.width = '';
+                applyMobileTab();
+
+                if (activeChatId === null) {
+                    sidebarEl.classList.add('w-full', 'flex');
+                    chatArea.classList.add('hidden');
+                    mobileTabbar.classList.remove('hidden');
+                } else {
+                    sidebarEl.classList.add('hidden');
+                    chatArea.classList.add('w-full', 'flex');
+                    mobileTabbar.classList.add('hidden');
+                }
+                return;
+            }
+
+            // Десктоп (>= 768px)
+            sidebarChatsSection.classList.remove('hidden');
+            sidebarUsersSection.classList.remove('hidden');
+            chatArea.classList.add('flex');
+            mobileTabbar.classList.add('hidden');
 
             if (sidebarSide === 'right') {
                 mainLayout.classList.remove('flex-row');
@@ -1259,44 +1683,9 @@
                 mainLayout.classList.add('flex-row');
             }
 
-            sidebarEl.classList.remove(
-                'sidebar-compact',
-                'border-r',
-                'border-l',
-                'fixed',
-                'inset-y-0',
-                'left-0',
-                'right-0',
-                'z-50',
-                'w-80',
-                'shadow-xl'
-            );
-
             const borderClass = sidebarSide === 'right' ? 'border-l' : 'border-r';
+            sidebarEl.classList.add('flex');
 
-            if (isMobile) {
-                sidebarResizer.classList.add('hidden');
-                if (mobileExpanded) {
-                    sidebarBackdrop.classList.remove('hidden');
-                    sidebarEl.style.width = '';
-                    sidebarEl.classList.add(
-                        'fixed',
-                        'inset-y-0',
-                        sidebarSide === 'right' ? 'right-0' : 'left-0',
-                        'z-50',
-                        'w-80',
-                        'shadow-xl',
-                        borderClass
-                    );
-                } else {
-                    sidebarBackdrop.classList.add('hidden');
-                    sidebarEl.style.width = '';
-                    sidebarEl.classList.add('sidebar-compact', borderClass);
-                }
-                return;
-            }
-
-            sidebarBackdrop.classList.add('hidden');
             if (sidebarCollapsed) {
                 sidebarEl.style.width = '';
                 sidebarEl.classList.add('sidebar-compact', borderClass);
@@ -1310,16 +1699,25 @@
 
         applySidebarLayout();
         window.addEventListener('resize', applySidebarLayout);
-        sidebarBackdrop.addEventListener('click', closeMobileSidebar);
-        closeMobileSidebarBtn.addEventListener('click', closeMobileSidebar);
+
+        mobileTabBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                mobileTab = btn.dataset.mobileTab;
+                applyMobileTab();
+            });
+        });
+
+        mobileBackBtn.addEventListener('click', () => {
+            activeChatId = null;
+            hideTypingIndicator();
+            window.history.replaceState(null, '', window.location.pathname);
+            renderChats();
+            applySidebarLayout();
+        });
 
         toggleSidebarBtn.addEventListener('click', () => {
-            if (window.innerWidth < 768) {
-                mobileExpanded = !mobileExpanded;
-            } else {
-                sidebarCollapsed = !sidebarCollapsed;
-                localStorage.setItem('chat_sidebar_collapsed', String(sidebarCollapsed));
-            }
+            sidebarCollapsed = !sidebarCollapsed;
+            localStorage.setItem('chat_sidebar_collapsed', String(sidebarCollapsed));
             applySidebarLayout();
         });
 
