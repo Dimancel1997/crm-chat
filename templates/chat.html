@@ -7,21 +7,21 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 h-screen flex flex-col antialiased">
-    <header class="bg-white border-b border-slate-200 shrink-0">
-        <div class="px-5 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center">
+    <header class="bg-white border-b border-slate-200 shrink-0 overflow-x-hidden">
+        <div class="px-3 md:px-6 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                     </svg>
                 </div>
-                <span class="text-sm font-semibold tracking-tight text-slate-900">CRM Chat</span>
-                <div class="h-4 w-px bg-slate-200 mx-1"></div>
+                <span class="text-sm font-semibold tracking-tight text-slate-900 truncate">CRM Chat</span>
+                <div class="hidden md:block h-4 w-px bg-slate-200 mx-1"></div>
                 <button
                     id="toggle-sidebar-btn"
                     type="button"
                     title="Скрыть/показать панель"
-                    class="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+                    class="hidden md:inline-flex p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
@@ -31,7 +31,7 @@
                     id="swap-sidebar-btn"
                     type="button"
                     title="Поменять сторону панели"
-                    class="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+                    class="hidden md:inline-flex p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
@@ -39,28 +39,28 @@
                 </button>
             </div>
 
-            <div class="flex items-center gap-3">
-                <div id="ws-status" class="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-full">
+            <div class="flex items-center gap-2 md:gap-3 shrink-0">
+                <div id="ws-status" class="flex items-center gap-1.5 px-2 md:px-2.5 py-1 text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-full">
                     <span id="ws-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span id="ws-status-text">Переподключение...</span>
+                    <span id="ws-status-text" class="hidden sm:inline">Переподключение...</span>
                 </div>
-                <div class="h-4 w-px bg-slate-200"></div>
-                <div class="flex items-center gap-2.5">
-                    <div class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center">
+                <div class="hidden sm:block h-4 w-px bg-slate-200"></div>
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">
                         {{ display_name[:1]|upper }}
                     </div>
-                    <span class="text-sm font-medium text-slate-900">{{ display_name }}</span>
-                    <span class="px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 rounded-full">
+                    <span class="hidden sm:inline text-sm font-medium text-slate-900">{{ display_name }}</span>
+                    <span class="hidden sm:inline-flex px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 rounded-full">
                         {{ role_name }}
                     </span>
-                    <span class="px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 rounded-full">
+                    <span class="hidden sm:inline-flex px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 rounded-full">
                         {{ company_name }}
                     </span>
                 </div>
                 <div class="h-4 w-px bg-slate-200"></div>
                 <a
                     href="/logout"
-                    class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:text-slate-900 rounded-lg transition-colors"
+                    class="px-2.5 md:px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:text-slate-900 rounded-lg transition-colors"
                 >
                     Выйти
                 </a>
@@ -69,7 +69,7 @@
     </header>
 
     <div id="main-layout" class="flex-1 flex flex-row min-h-0">
-        <aside id="chat-sidebar" style="width: 320px;" class="bg-white border-r border-slate-200 flex flex-col shrink-0 overflow-hidden transition-[width] duration-200">
+        <aside id="chat-sidebar" class="w-full md:w-auto bg-white md:border-r border-slate-200 flex flex-col shrink-0 overflow-hidden transition-[width] duration-200">
             <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Чаты</span>
                 <button
@@ -121,20 +121,31 @@
             </div>
         </aside>
 
-        <div id="sidebar-resizer" class="w-1 bg-transparent hover:bg-slate-300 active:bg-slate-400 cursor-col-resize shrink-0 transition-colors"></div>
+        <div id="sidebar-resizer" class="hidden md:block w-1 bg-transparent hover:bg-slate-300 active:bg-slate-400 cursor-col-resize shrink-0 transition-colors"></div>
 
-        <main id="chat-area" class="relative flex-1 flex flex-col bg-slate-50 min-w-0">
+        <main id="chat-area" class="hidden md:flex relative flex-1 flex-col bg-slate-50 min-w-0">
             <div id="drop-overlay" class="hidden absolute inset-0 z-40 bg-slate-900/10 backdrop-blur-[1px] p-4 pointer-events-none">
                 <div class="w-full h-full border-2 border-dashed border-slate-500 rounded-2xl bg-white/80 flex flex-col items-center justify-center text-center">
                     <div class="text-2xl mb-2">📎</div>
                     <p class="text-sm font-semibold text-slate-800">Перетащите файл сюда, чтобы прикрепить</p>
                 </div>
             </div>
-            <div id="chat-header" class="hidden px-6 py-3 bg-white border-b border-slate-200 flex items-center gap-3 shrink-0">
+            <div id="chat-header" class="hidden px-4 md:px-6 py-3 bg-white border-b border-slate-200 flex items-center gap-3 shrink-0">
+                <button
+                    id="mobile-back-btn"
+                    type="button"
+                    title="Назад к чатам"
+                    class="md:hidden px-2 py-1 text-base font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg shrink-0"
+                >
+                    ←
+                </button>
                 <div id="chat-header-avatar" class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center shrink-0"></div>
-                <div class="flex items-center gap-2 min-w-0">
-                    <span id="chat-header-name" class="text-sm font-semibold text-slate-900 truncate"></span>
-                    <span id="chat-header-company" class="px-2 py-0.5 text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 rounded-full"></span>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="chat-header-name" class="text-sm font-semibold text-slate-900 truncate"></span>
+                        <span id="chat-header-company" class="px-2 py-0.5 text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 rounded-full shrink-0"></span>
+                    </div>
+                    <div id="typing-indicator" class="hidden text-xs font-medium text-blue-600 animate-pulse truncate mt-0.5"></div>
                 </div>
             </div>
 
@@ -271,6 +282,18 @@
         const chatHeaderAvatar = document.getElementById('chat-header-avatar');
         const chatHeaderName = document.getElementById('chat-header-name');
         const chatHeaderCompany = document.getElementById('chat-header-company');
+        const typingIndicator = document.getElementById('typing-indicator');
+        let typingHideTimer = null;
+        let lastTypingSentAt = 0;
+
+        function hideTypingIndicator() {
+            if (typingHideTimer) {
+                clearTimeout(typingHideTimer);
+                typingHideTimer = null;
+            }
+            typingIndicator.textContent = '';
+            typingIndicator.classList.add('hidden');
+        }
         const wsStatusDot = document.getElementById('ws-status-dot');
         const wsStatusText = document.getElementById('ws-status-text');
 
@@ -389,10 +412,16 @@
                 }
 
                 const subEl = document.createElement('div');
-                subEl.className = 'text-[11px] text-slate-500 truncate mt-0.5';
-                subEl.textContent = chat.type === 'group'
-                    ? `Группа · ${chat.members_count} участн.`
-                    : chat.company_name;
+                subEl.className = 'text-xs text-slate-500 truncate mt-0.5';
+                if (chat.last_message_text) {
+                    subEl.textContent = (chat.type === 'group' && chat.last_message_sender)
+                        ? `${chat.last_message_sender}: ${chat.last_message_text}`
+                        : chat.last_message_text;
+                } else {
+                    subEl.textContent = chat.type === 'group'
+                        ? `Группа · ${chat.members_count} участн.`
+                        : chat.company_name;
+                }
 
                 info.appendChild(titleRow);
                 info.appendChild(subEl);
@@ -401,20 +430,22 @@
                 left.appendChild(info);
 
                 const right = document.createElement('div');
-                right.className = 'flex items-center gap-1.5 shrink-0';
+                right.className = 'flex flex-col items-end justify-between gap-1 shrink-0';
 
-                const unread = unreadCounts.get(chat.id) || 0;
-                const badge = document.createElement('span');
-                badge.className = `unread-badge min-w-[20px] h-5 px-1.5 text-[11px] font-semibold bg-slate-900 text-white rounded-full inline-flex items-center justify-center ${
-                    unread > 0 ? '' : 'hidden'
-                }`;
-                badge.textContent = String(unread);
-                right.appendChild(badge);
+                const rightTop = document.createElement('div');
+                rightTop.className = 'flex items-center gap-1';
+
+                if (chat.last_message_time) {
+                    const timeEl = document.createElement('span');
+                    timeEl.className = 'text-[11px] text-slate-400';
+                    timeEl.textContent = formatChatTime(chat.last_message_time);
+                    rightTop.appendChild(timeEl);
+                }
 
                 const pinBtn = document.createElement('button');
                 pinBtn.type = 'button';
                 pinBtn.title = chat.is_pinned ? 'Открепить' : 'Закрепить';
-                pinBtn.className = `p-1 rounded hover:bg-slate-200 text-xs transition-colors ${
+                pinBtn.className = `p-0.5 rounded hover:bg-slate-200 text-xs transition-colors ${
                     chat.is_pinned ? 'text-slate-900' : 'text-slate-400'
                 }`;
                 pinBtn.textContent = '📌';
@@ -425,7 +456,17 @@
                         await loadChats();
                     }
                 });
-                right.appendChild(pinBtn);
+                rightTop.appendChild(pinBtn);
+
+                const unread = unreadCounts.get(chat.id) || 0;
+                const badge = document.createElement('span');
+                badge.className = `unread-badge min-w-[20px] h-5 px-1.5 text-[11px] font-semibold bg-blue-600 text-white rounded-full inline-flex items-center justify-center ${
+                    unread > 0 ? '' : 'hidden'
+                }`;
+                badge.textContent = String(unread);
+
+                right.appendChild(rightTop);
+                right.appendChild(badge);
 
                 row.appendChild(left);
                 row.appendChild(right);
@@ -437,6 +478,23 @@
                 li.appendChild(row);
                 chatListEl.appendChild(li);
             });
+        }
+
+        function formatChatTime(isoString) {
+            if (!isoString) return '';
+            const date = new Date(isoString);
+            if (Number.isNaN(date.getTime())) return '';
+            const now = new Date();
+            const isToday =
+                date.getFullYear() === now.getFullYear() &&
+                date.getMonth() === now.getMonth() &&
+                date.getDate() === now.getDate();
+            if (isToday) {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+            const dd = String(date.getDate()).padStart(2, '0');
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            return `${dd}.${mm}`;
         }
 
         async function loadChats() {
@@ -543,6 +601,7 @@
 
             activeChatId = numericId;
             unreadCounts.set(numericId, 0);
+            hideTypingIndicator();
             window.history.replaceState(null, '', '?chat_id=' + encodeURIComponent(numericId));
             renderChats();
 
@@ -552,6 +611,10 @@
                 ? `${chat.members_count} участн.`
                 : chat.company_name;
             chatHeader.classList.remove('hidden');
+
+            sidebarEl.classList.add('hidden', 'md:flex');
+            chatArea.classList.remove('hidden');
+            chatArea.classList.add('flex');
 
             messageInput.disabled = false;
             sendButton.disabled = false;
@@ -792,6 +855,17 @@
 
         clearFileBtn.addEventListener('click', clearSelectedFile);
 
+        messageInput.addEventListener('input', () => {
+            if (!activeChatId || !ws || ws.readyState !== WebSocket.OPEN) return;
+            if (!messageInput.value.length) return;
+            const now = Date.now();
+            if (now - lastTypingSentAt >= 1500) {
+                lastTypingSentAt = now;
+                console.log("[TYPING SEND]", activeChatId);
+                ws.send(JSON.stringify({ type: 'typing', chat_id: Number(activeChatId) }));
+            }
+        });
+
         document.addEventListener('paste', (e) => {
             if (!activeChatId || !e.clipboardData) return;
 
@@ -867,6 +941,7 @@
 
             ws.send(JSON.stringify({ chat_id: activeChatId, text }));
             messageInput.value = '';
+            lastTypingSentAt = 0;
         });
 
         function connectWS() {
@@ -905,17 +980,64 @@
                     return;
                 }
 
-                if (msg.type !== 'message') return;
-
-                if (msg.chat_id === activeChatId) {
-                    renderMessage(msg);
+                if (msg.type === 'typing') {
+                    console.log("[TYPING RECV]", msg);
+                    if (
+                        activeChatId !== null &&
+                        Number(msg.chat_id) === Number(activeChatId) &&
+                        String(msg.user_id) !== String(currentUserId)
+                    ) {
+                        const chat = chatsCache.find((c) => Number(c.id) === Number(activeChatId));
+                        typingIndicator.textContent = (chat && chat.type === 'group')
+                            ? `${msg.user_name} печатает...`
+                            : 'печатает...';
+                        typingIndicator.classList.remove('hidden');
+                        if (typingHideTimer) clearTimeout(typingHideTimer);
+                        typingHideTimer = setTimeout(hideTypingIndicator, 3000);
+                    }
                     return;
                 }
 
-                if (msg.sender_id !== currentUserId) {
+                if (msg.type !== 'message') return;
+
+                if (Number(msg.chat_id) === Number(activeChatId)) {
+                    if (String(msg.sender_id) !== String(currentUserId)) {
+                        hideTypingIndicator();
+                    }
+                    renderMessage(msg);
+                } else if (String(msg.sender_id) !== String(currentUserId)) {
                     unreadCounts.set(msg.chat_id, (unreadCounts.get(msg.chat_id) || 0) + 1);
                 }
-                await loadChats();
+
+                const idx = chatsCache.findIndex((c) => c.id === msg.chat_id);
+                if (idx !== -1) {
+                    const chat = chatsCache[idx];
+                    if (msg.text) {
+                        chat.last_message_text = msg.text;
+                    } else if (Array.isArray(msg.attachments) && msg.attachments.length > 0) {
+                        const hasImage = msg.attachments.some(
+                            (a) => a.mime_type && a.mime_type.startsWith('image/')
+                        );
+                        chat.last_message_text = hasImage ? '🖼 Фото' : '📎 Файл';
+                    }
+                    chat.last_message_sender = msg.sender_name || '';
+                    chat.last_message_time = msg.created_at;
+
+                    chatsCache.splice(idx, 1);
+                    if (chat.is_pinned) {
+                        chatsCache.unshift(chat);
+                    } else {
+                        const firstUnpinned = chatsCache.findIndex((c) => !c.is_pinned);
+                        if (firstUnpinned === -1) {
+                            chatsCache.push(chat);
+                        } else {
+                            chatsCache.splice(firstUnpinned, 0, chat);
+                        }
+                    }
+                    renderChats();
+                } else {
+                    await loadChats();
+                }
             };
         }
 
@@ -934,6 +1056,17 @@
         const sidebarResizer = document.getElementById('sidebar-resizer');
         const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
         const swapSidebarBtn = document.getElementById('swap-sidebar-btn');
+        const mobileBackBtn = document.getElementById('mobile-back-btn');
+
+        mobileBackBtn.addEventListener('click', () => {
+            activeChatId = null;
+            hideTypingIndicator();
+            window.history.replaceState(null, '', window.location.pathname);
+            renderChats();
+            sidebarEl.classList.remove('hidden');
+            chatArea.classList.add('hidden');
+            chatArea.classList.remove('flex');
+        });
 
         let sidebarCollapsed = localStorage.getItem('chat_sidebar_collapsed') === 'true';
         let sidebarWidth = Number(localStorage.getItem('chat_sidebar_width')) || 320;
@@ -941,7 +1074,9 @@
         let sidebarSide = localStorage.getItem('chat_sidebar_side') === 'right' ? 'right' : 'left';
 
         function applySidebarLayout() {
-            if (sidebarSide === 'right') {
+            const isMobile = window.innerWidth < 768;
+
+            if (!isMobile && sidebarSide === 'right') {
                 mainLayout.classList.remove('flex-row');
                 mainLayout.classList.add('flex-row-reverse');
             } else {
@@ -950,6 +1085,12 @@
             }
 
             sidebarEl.classList.remove('border-r', 'border-l');
+            if (isMobile) {
+                sidebarEl.style.width = '';
+                sidebarResizer.classList.add('hidden');
+                return;
+            }
+
             if (sidebarCollapsed) {
                 sidebarEl.style.width = '0px';
                 sidebarResizer.classList.add('hidden');
@@ -961,6 +1102,7 @@
         }
 
         applySidebarLayout();
+        window.addEventListener('resize', applySidebarLayout);
 
         toggleSidebarBtn.addEventListener('click', () => {
             sidebarCollapsed = !sidebarCollapsed;

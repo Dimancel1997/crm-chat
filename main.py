@@ -258,6 +258,8 @@ def list_chats(request: Request, db: Session = Depends(get_db)):
 
     chat_ids = [chat.id for chat, _ in rows]
     members_by_chat: dict[int, list[tuple[ChatMember, User]]] = {}
+    last_messages_by_chat: dict[int, Message] = {}
+    last_senders: dict[str, str] = {}
     if chat_ids:
         member_rows = (
             db.query(ChatMember, User)
@@ -267,6 +269,22 @@ def list_chats(request: Request, db: Session = Depends(get_db)):
         )
         for m, u in member_rows:
             members_by_chat.setdefault(m.chat_id, []).append((m, u))
+
+        latest_msgs = (
+            db.query(Message)
+            .options(joinedload(Message.attachments))
+            .filter(Message.chat_id.in_(chat_ids))
+            .distinct(Message.chat_id)
+            .order_by(Message.chat_id, Message.created_at.desc(), Message.id.desc())
+            .all()
+        )
+        sender_ids = set()
+        for m in latest_msgs:
+            last_messages_by_chat[m.chat_id] = m
+            sender_ids.add(m.sender_id)
+        if sender_ids:
+            for s in db.query(User).filter(User.id.in_(sender_ids)).all():
+                last_senders[s.id] = s.display_name
 
     result = []
     for chat, membership in rows:
@@ -285,6 +303,25 @@ def list_chats(request: Request, db: Session = Depends(get_db)):
             name = chat.name or "Группа"
             company_name = "Группа"
 
+        last_msg = last_messages_by_chat.get(chat.id)
+        if last_msg:
+            if last_msg.text:
+                last_message_text = last_msg.text
+            elif last_msg.attachments:
+                has_image = any(
+                    a.mime_type and a.mime_type.startswith("image/")
+                    for a in last_msg.attachments
+                )
+                last_message_text = "🖼 Фото" if has_image else "📎 Файл"
+            else:
+                last_message_text = ""
+            last_message_sender = last_senders.get(last_msg.sender_id, "")
+            last_message_time = format_timestamp(last_msg.created_at)
+        else:
+            last_message_text = ""
+            last_message_sender = ""
+            last_message_time = None
+
         result.append(
             {
                 "id": chat.id,
@@ -294,6 +331,9 @@ def list_chats(request: Request, db: Session = Depends(get_db)):
                 "other_user_id": other_user_id,
                 "is_pinned": membership.is_pinned,
                 "members_count": members_count,
+                "last_message_text": last_message_text,
+                "last_message_sender": last_message_sender,
+                "last_message_time": last_message_time,
             }
         )
 
@@ -668,6 +708,37 @@ async def websocket_endpoint(websocket: WebSocket):
                 chat_id = int(data["chat_id"])
             except (KeyError, TypeError, ValueError):
                 continue
+
+            if data.get("type") == "typing":
+                db = SessionLocal()
+                try:
+                    membership = (
+                        db.query(ChatMember)
+                        .filter(ChatMember.chat_id == chat_id, ChatMember.user_id == uid)
+                        .first()
+                    )
+                    if not membership:
+                        continue
+                    member_ids = [
+                        m.user_id
+                        for m in db.query(ChatMember.user_id)
+                        .filter(ChatMember.chat_id == chat_id, ChatMember.user_id != uid)
+                        .all()
+                    ]
+                finally:
+                    db.close()
+
+                typing_payload = {
+                    "type": "typing",
+                    "chat_id": int(chat_id),
+                    "user_id": str(uid),
+                    "user_name": sender_name,
+                }
+                print(f"[TYPING] from={uid} chat={chat_id} targets={member_ids}", flush=True)
+                for member_id in member_ids:
+                    await manager.send_to_user(member_id, typing_payload)
+                continue
+
             text = str(data.get("text", "")).strip()
             if not text:
                 continue
