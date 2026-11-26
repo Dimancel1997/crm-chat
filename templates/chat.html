@@ -16,6 +16,27 @@
                     </svg>
                 </div>
                 <span class="text-sm font-semibold tracking-tight text-slate-900">CRM Chat</span>
+                <div class="h-4 w-px bg-slate-200 mx-1"></div>
+                <button
+                    id="toggle-sidebar-btn"
+                    type="button"
+                    title="Скрыть/показать панель"
+                    class="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    </svg>
+                </button>
+                <button
+                    id="swap-sidebar-btn"
+                    type="button"
+                    title="Поменять сторону панели"
+                    class="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+                    </svg>
+                </button>
             </div>
 
             <div class="flex items-center gap-3">
@@ -47,8 +68,8 @@
         </div>
     </header>
 
-    <div class="flex-1 flex min-h-0">
-        <aside class="w-80 bg-white border-r border-slate-200 flex flex-col shrink-0">
+    <div id="main-layout" class="flex-1 flex flex-row min-h-0">
+        <aside id="chat-sidebar" style="width: 320px;" class="bg-white border-r border-slate-200 flex flex-col shrink-0 overflow-hidden transition-[width] duration-200">
             <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Чаты</span>
                 <button
@@ -99,6 +120,8 @@
                 <ul id="user-list" class="divide-y divide-slate-100"></ul>
             </div>
         </aside>
+
+        <div id="sidebar-resizer" class="w-1 bg-transparent hover:bg-slate-300 active:bg-slate-400 cursor-col-resize shrink-0 transition-colors"></div>
 
         <main class="flex-1 flex flex-col bg-slate-50 min-w-0">
             <div id="chat-header" class="hidden px-6 py-3 bg-white border-b border-slate-200 flex items-center gap-3 shrink-0">
@@ -819,6 +842,82 @@
             }
             connectWS();
         })();
+
+        // Настройки боковой панели (сворачивание, ширина, сторона)
+        const mainLayout = document.getElementById('main-layout');
+        const sidebarEl = document.getElementById('chat-sidebar');
+        const sidebarResizer = document.getElementById('sidebar-resizer');
+        const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
+        const swapSidebarBtn = document.getElementById('swap-sidebar-btn');
+
+        let sidebarCollapsed = localStorage.getItem('chat_sidebar_collapsed') === 'true';
+        let sidebarWidth = Number(localStorage.getItem('chat_sidebar_width')) || 320;
+        sidebarWidth = Math.min(520, Math.max(240, sidebarWidth));
+        let sidebarSide = localStorage.getItem('chat_sidebar_side') === 'right' ? 'right' : 'left';
+
+        function applySidebarLayout() {
+            if (sidebarSide === 'right') {
+                mainLayout.classList.remove('flex-row');
+                mainLayout.classList.add('flex-row-reverse');
+            } else {
+                mainLayout.classList.remove('flex-row-reverse');
+                mainLayout.classList.add('flex-row');
+            }
+
+            sidebarEl.classList.remove('border-r', 'border-l');
+            if (sidebarCollapsed) {
+                sidebarEl.style.width = '0px';
+                sidebarResizer.classList.add('hidden');
+            } else {
+                sidebarEl.style.width = `${sidebarWidth}px`;
+                sidebarEl.classList.add(sidebarSide === 'right' ? 'border-l' : 'border-r');
+                sidebarResizer.classList.remove('hidden');
+            }
+        }
+
+        applySidebarLayout();
+
+        toggleSidebarBtn.addEventListener('click', () => {
+            sidebarCollapsed = !sidebarCollapsed;
+            localStorage.setItem('chat_sidebar_collapsed', String(sidebarCollapsed));
+            applySidebarLayout();
+        });
+
+        swapSidebarBtn.addEventListener('click', () => {
+            sidebarSide = sidebarSide === 'left' ? 'right' : 'left';
+            localStorage.setItem('chat_sidebar_side', sidebarSide);
+            applySidebarLayout();
+        });
+
+        let isResizing = false;
+        let resizeStartX = 0;
+        let resizeStartWidth = sidebarWidth;
+
+        sidebarResizer.addEventListener('mousedown', (e) => {
+            if (sidebarCollapsed) return;
+            isResizing = true;
+            resizeStartX = e.clientX;
+            resizeStartWidth = sidebarWidth;
+            document.body.classList.add('select-none');
+            sidebarEl.classList.remove('transition-[width]', 'duration-200');
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            const delta = sidebarSide === 'left'
+                ? (e.clientX - resizeStartX)
+                : (resizeStartX - e.clientX);
+            sidebarWidth = Math.min(520, Math.max(240, resizeStartWidth + delta));
+            sidebarEl.style.width = `${sidebarWidth}px`;
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (!isResizing) return;
+            isResizing = false;
+            document.body.classList.remove('select-none');
+            sidebarEl.classList.add('transition-[width]', 'duration-200');
+            localStorage.setItem('chat_sidebar_width', String(sidebarWidth));
+        });
 
         window.addEventListener('beforeunload', () => {
             if (ws) ws.close();
