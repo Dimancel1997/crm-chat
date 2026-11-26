@@ -734,7 +734,6 @@ async def websocket_endpoint(websocket: WebSocket):
                     "user_id": str(uid),
                     "user_name": sender_name,
                 }
-                print(f"[TYPING] from={uid} chat={chat_id} targets={member_ids}", flush=True)
                 for member_id in member_ids:
                     await manager.send_to_user(member_id, typing_payload)
                 continue

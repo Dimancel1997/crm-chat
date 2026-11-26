@@ -510,7 +510,46 @@
             return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
         }
 
+        let lastRenderedDateKey = null;
+
+        function getLocalDateKey(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDateDivider(date) {
+            const now = new Date();
+            const todayKey = getLocalDateKey(now);
+            const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+            const yesterdayKey = getLocalDateKey(yesterday);
+            const dateKey = getLocalDateKey(date);
+
+            if (dateKey === todayKey) return 'Сегодня';
+            if (dateKey === yesterdayKey) return 'Вчера';
+            if (date.getFullYear() === now.getFullYear()) {
+                return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+            }
+            return `${date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })} ${date.getFullYear()}`;
+        }
+
         function renderMessage(msg) {
+            const msgDate = new Date(msg.created_at);
+            if (!Number.isNaN(msgDate.getTime())) {
+                const dateKey = getLocalDateKey(msgDate);
+                if (dateKey !== lastRenderedDateKey) {
+                    lastRenderedDateKey = dateKey;
+                    const divider = document.createElement('div');
+                    divider.className = 'flex justify-center my-3';
+                    const badge = document.createElement('span');
+                    badge.className = 'px-3 py-1 text-xs font-medium text-slate-500 bg-slate-200/70 rounded-full';
+                    badge.textContent = formatDateDivider(msgDate);
+                    divider.appendChild(badge);
+                    messagesEl.appendChild(divider);
+                }
+            }
+
             const isOwn = msg.sender_id === currentUserId;
             const wrapper = document.createElement('div');
             wrapper.className = `flex ${isOwn ? 'justify-end' : 'justify-start'}`;
@@ -625,6 +664,7 @@
             if (!response.ok) return;
             const history = await response.json();
 
+            lastRenderedDateKey = null;
             messagesEl.innerHTML = '';
             history.forEach(renderMessage);
         }
@@ -861,7 +901,6 @@
             const now = Date.now();
             if (now - lastTypingSentAt >= 1500) {
                 lastTypingSentAt = now;
-                console.log("[TYPING SEND]", activeChatId);
                 ws.send(JSON.stringify({ type: 'typing', chat_id: Number(activeChatId) }));
             }
         });
@@ -981,7 +1020,6 @@
                 }
 
                 if (msg.type === 'typing') {
-                    console.log("[TYPING RECV]", msg);
                     if (
                         activeChatId !== null &&
                         Number(msg.chat_id) === Number(activeChatId) &&
