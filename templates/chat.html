@@ -213,12 +213,17 @@
             </div>
 
             <div class="p-4 bg-slate-50 dark:bg-slate-950 shrink-0 space-y-2">
-                <div id="file-preview" class="hidden bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200 shadow-sm">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <img id="file-preview-thumb" src="" alt="" class="hidden w-8 h-8 rounded object-cover border border-slate-200 dark:border-slate-700 shrink-0">
-                        <span id="file-preview-name" class="truncate font-medium"></span>
+                <div id="file-preview" class="hidden bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 flex flex-col gap-1.5 text-xs text-slate-700 dark:text-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <img id="file-preview-thumb" src="" alt="" class="hidden w-8 h-8 rounded object-cover border border-slate-200 dark:border-slate-700 shrink-0">
+                            <span id="file-preview-name" class="truncate font-medium"></span>
+                        </div>
+                        <button id="clear-file-btn" type="button" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-base leading-none shrink-0">&times;</button>
                     </div>
-                    <button id="clear-file-btn" type="button" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-base leading-none shrink-0">&times;</button>
+                    <div id="upload-progress-wrap" class="hidden w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="upload-progress-bar" class="h-full bg-blue-500 transition-all duration-150" style="width: 0%;"></div>
+                    </div>
                 </div>
                 <form id="message-form" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2 flex items-center gap-2 shadow-sm">
                     <input id="file-input" type="file" class="hidden">
@@ -244,8 +249,12 @@
                         disabled
                         class="px-3.5 py-2 text-sm font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg inline-flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                        <span>Отправить</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <svg id="send-spinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                        <span id="send-label">Отправить</span>
+                        <svg id="send-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                         </svg>
                     </button>
@@ -923,8 +932,34 @@
         const chatArea = document.getElementById('chat-area');
         const dropOverlay = document.getElementById('drop-overlay');
         const filePreviewThumb = document.getElementById('file-preview-thumb');
+        const uploadProgressWrap = document.getElementById('upload-progress-wrap');
+        const uploadProgressBar = document.getElementById('upload-progress-bar');
+        const sendSpinner = document.getElementById('send-spinner');
+        const sendLabel = document.getElementById('send-label');
+        const sendIcon = document.getElementById('send-icon');
         let selectedFile = null;
         let previewObjectUrl = null;
+        let isSending = false;
+
+        function setSendingState(sending, labelText = 'Загрузка...') {
+            isSending = sending;
+            sendButton.disabled = sending;
+            attachBtn.disabled = sending;
+            clearFileBtn.disabled = sending;
+            if (sending) {
+                sendButton.classList.add('opacity-60', 'cursor-not-allowed');
+                sendSpinner.classList.remove('hidden');
+                sendIcon.classList.add('hidden');
+                sendLabel.textContent = labelText;
+            } else {
+                sendButton.classList.remove('opacity-60', 'cursor-not-allowed');
+                sendSpinner.classList.add('hidden');
+                sendIcon.classList.remove('hidden');
+                sendLabel.textContent = 'Отправить';
+                uploadProgressWrap.classList.add('hidden');
+                uploadProgressBar.style.width = '0%';
+            }
+        }
 
         function clearSelectedFile() {
             selectedFile = null;
@@ -1027,9 +1062,18 @@
             }
         });
 
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                if (messageInput.value.trim() || selectedFile) {
+                    e.preventDefault();
+                    messageForm.requestSubmit();
+                }
+            }
+        });
+
         messageForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!activeChatId) return;
+            if (isSending || !activeChatId) return;
 
             const text = messageInput.value.trim();
             if (selectedFile) {
@@ -1037,17 +1081,45 @@
                 formData.append('file', selectedFile, selectedFile.name || 'pasted_image.png');
                 formData.append('text', text);
 
-                const res = await fetch(`/api/chats/${activeChatId}/upload`, {
-                    method: 'POST',
-                    body: formData,
-                });
-                if (res.ok) {
-                    messageInput.value = '';
-                    clearSelectedFile();
-                } else {
-                    const err = await res.json().catch(() => ({}));
-                    alert(err.detail || `Ошибка загрузки файла (${res.status})`);
-                }
+                setSendingState(true, '0%');
+                uploadProgressWrap.classList.remove('hidden');
+                uploadProgressBar.style.width = '0%';
+
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', `/api/chats/${activeChatId}/upload`);
+
+                xhr.upload.onprogress = (ev) => {
+                    if (ev.lengthComputable && ev.total > 0) {
+                        const percent = Math.round((ev.loaded / ev.total) * 100);
+                        uploadProgressBar.style.width = `${percent}%`;
+                        sendLabel.textContent = percent === 100 ? 'Обработка...' : `${percent}%`;
+                    } else {
+                        sendLabel.textContent = 'Загрузка...';
+                    }
+                };
+
+                xhr.onload = () => {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        messageInput.value = '';
+                        clearSelectedFile();
+                        lastTypingSentAt = 0;
+                    } else {
+                        let detail = `Ошибка загрузки файла (${xhr.status})`;
+                        try {
+                            const err = JSON.parse(xhr.responseText);
+                            if (err && err.detail) detail = err.detail;
+                        } catch (_) {}
+                        alert(detail);
+                    }
+                    setSendingState(false);
+                };
+
+                xhr.onerror = () => {
+                    alert('Ошибка сети при загрузке файла');
+                    setSendingState(false);
+                };
+
+                xhr.send(formData);
                 return;
             }
 
