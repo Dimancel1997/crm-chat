@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16
+    container_name: crm_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: crm_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./auth_users.sql:/docker-entrypoint-initdb.d/01_auth_users.sql
+      - ./chat_migration.sql:/docker-entrypoint-initdb.d/02_chat_migration.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d crm_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: crm_chat
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/crm_db
+    depends_on:
+      db:
+        condition: service_healthy
