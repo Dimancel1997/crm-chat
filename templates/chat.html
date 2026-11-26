@@ -123,7 +123,13 @@
 
         <div id="sidebar-resizer" class="w-1 bg-transparent hover:bg-slate-300 active:bg-slate-400 cursor-col-resize shrink-0 transition-colors"></div>
 
-        <main class="flex-1 flex flex-col bg-slate-50 min-w-0">
+        <main id="chat-area" class="relative flex-1 flex flex-col bg-slate-50 min-w-0">
+            <div id="drop-overlay" class="hidden absolute inset-0 z-40 bg-slate-900/10 backdrop-blur-[1px] p-4 pointer-events-none">
+                <div class="w-full h-full border-2 border-dashed border-slate-500 rounded-2xl bg-white/80 flex flex-col items-center justify-center text-center">
+                    <div class="text-2xl mb-2">📎</div>
+                    <p class="text-sm font-semibold text-slate-800">Перетащите файл сюда, чтобы прикрепить</p>
+                </div>
+            </div>
             <div id="chat-header" class="hidden px-6 py-3 bg-white border-b border-slate-200 flex items-center gap-3 shrink-0">
                 <div id="chat-header-avatar" class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center shrink-0"></div>
                 <div class="flex items-center gap-2 min-w-0">
@@ -146,7 +152,10 @@
 
             <div class="p-4 bg-slate-50 shrink-0 space-y-2">
                 <div id="file-preview" class="hidden bg-white border border-slate-200 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-slate-700 shadow-sm">
-                    <span id="file-preview-name" class="truncate font-medium"></span>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <img id="file-preview-thumb" src="" alt="" class="hidden w-8 h-8 rounded object-cover border border-slate-200 shrink-0">
+                        <span id="file-preview-name" class="truncate font-medium"></span>
+                    </div>
                     <button id="clear-file-btn" type="button" class="text-slate-400 hover:text-slate-700 text-base leading-none shrink-0">&times;</button>
                 </div>
                 <form id="message-form" class="bg-white border border-slate-200 rounded-xl p-2 flex items-center gap-2 shadow-sm">
@@ -732,10 +741,45 @@
             await selectChat(data.chat_id);
         });
 
+        const chatArea = document.getElementById('chat-area');
+        const dropOverlay = document.getElementById('drop-overlay');
+        const filePreviewThumb = document.getElementById('file-preview-thumb');
+        let selectedFile = null;
+        let previewObjectUrl = null;
+
         function clearSelectedFile() {
+            selectedFile = null;
             fileInput.value = '';
+            if (previewObjectUrl) {
+                URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = null;
+            }
+            filePreviewThumb.src = '';
+            filePreviewThumb.classList.add('hidden');
             filePreviewName.textContent = '';
             filePreview.classList.add('hidden');
+        }
+
+        function setSelectedFile(file) {
+            if (!file) {
+                clearSelectedFile();
+                return;
+            }
+            if (previewObjectUrl) {
+                URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = null;
+            }
+            selectedFile = file;
+            filePreviewName.textContent = file.name || 'file';
+            if (file.type && file.type.startsWith('image/')) {
+                previewObjectUrl = URL.createObjectURL(file);
+                filePreviewThumb.src = previewObjectUrl;
+                filePreviewThumb.classList.remove('hidden');
+            } else {
+                filePreviewThumb.src = '';
+                filePreviewThumb.classList.add('hidden');
+            }
+            filePreview.classList.remove('hidden');
         }
 
         attachBtn.addEventListener('click', () => {
@@ -743,27 +787,65 @@
         });
 
         fileInput.addEventListener('change', () => {
-            const file = fileInput.files[0];
-            if (file) {
-                filePreviewName.textContent = file.name;
-                filePreview.classList.remove('hidden');
-            } else {
-                clearSelectedFile();
-            }
+            setSelectedFile(fileInput.files[0] || null);
         });
 
         clearFileBtn.addEventListener('click', clearSelectedFile);
+
+        document.addEventListener('paste', (e) => {
+            if (!activeChatId || !e.clipboardData) return;
+
+            let file = null;
+            if (e.clipboardData.files && e.clipboardData.files.length > 0) {
+                file = e.clipboardData.files[0];
+            } else if (e.clipboardData.items) {
+                for (const item of e.clipboardData.items) {
+                    if (item.kind === 'file') {
+                        file = item.getAsFile();
+                        if (file) break;
+                    }
+                }
+            }
+
+            if (file) {
+                e.preventDefault();
+                setSelectedFile(file);
+                messageInput.focus();
+            }
+        });
+
+        chatArea.addEventListener('dragover', (e) => {
+            if (!activeChatId) return;
+            e.preventDefault();
+            dropOverlay.classList.remove('hidden');
+        });
+
+        chatArea.addEventListener('dragleave', (e) => {
+            if (!activeChatId) return;
+            if (!chatArea.contains(e.relatedTarget)) {
+                dropOverlay.classList.add('hidden');
+            }
+        });
+
+        chatArea.addEventListener('drop', (e) => {
+            if (!activeChatId) return;
+            e.preventDefault();
+            dropOverlay.classList.add('hidden');
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) {
+                setSelectedFile(file);
+                messageInput.focus();
+            }
+        });
 
         messageForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!activeChatId) return;
 
             const text = messageInput.value.trim();
-            const file = fileInput.files[0];
-
-            if (file) {
+            if (selectedFile) {
                 const formData = new FormData();
-                formData.append('file', file);
+                formData.append('file', selectedFile, selectedFile.name || 'pasted_image.png');
                 formData.append('text', text);
 
                 const res = await fetch(`/api/chats/${activeChatId}/upload`, {
@@ -773,6 +855,9 @@
                 if (res.ok) {
                     messageInput.value = '';
                     clearSelectedFile();
+                } else {
+                    const err = await res.json().catch(() => ({}));
+                    alert(err.detail || `Ошибка загрузки файла (${res.status})`);
                 }
                 return;
             }

@@ -453,10 +453,16 @@ async def upload_chat_file(
 
     content = await file.read()
     file_size = len(content)
-    if file_size > 10 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="File size exceeds 10 MB limit")
+    if file_size > 25 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Размер файла превышает лимит 25 МБ")
 
-    original_name = os.path.basename(file.filename or "file")
+    if file.filename and file.filename.strip():
+        original_name = os.path.basename(file.filename.strip())
+    elif file.content_type and file.content_type.startswith("image/"):
+        original_name = f"pasted_{uuid.uuid4().hex[:8]}.png"
+    else:
+        original_name = "file.bin"
+
     saved_name = f"{uuid.uuid4().hex}_{original_name}"
     file_path = os.path.join("uploads", saved_name)
     with open(file_path, "wb") as f:
