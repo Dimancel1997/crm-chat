@@ -32,6 +32,9 @@
                     <span class="px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 rounded-full">
                         {{ role_name }}
                     </span>
+                    <span class="px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 rounded-full">
+                        {{ company_name }}
+                    </span>
                 </div>
                 <div class="h-4 w-px bg-slate-200"></div>
                 <a
@@ -46,41 +49,55 @@
 
     <div class="flex-1 flex min-h-0">
         <aside class="w-80 bg-white border-r border-slate-200 flex flex-col shrink-0">
-            <div class="px-4 py-3 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Сотрудники
+            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Чаты</span>
+                <button
+                    id="open-group-modal-btn"
+                    type="button"
+                    class="px-2.5 py-1 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors"
+                >
+                    + Создать группу
+                </button>
             </div>
-            <ul id="user-list" class="flex-1 overflow-y-auto divide-y divide-slate-100">
-                {% for u in users %}
-                <li>
-                    <button
-                        type="button"
-                        data-user-id="{{ u.id }}"
-                        data-display-name="{{ u.display_name }}"
-                        data-role="{{ u.role_name }}"
-                        class="user-item w-full text-left px-4 py-3 border-l-2 border-transparent hover:bg-slate-50 flex items-center justify-between gap-3 transition-colors"
+            <div class="flex-1 overflow-y-auto">
+                <ul id="chat-list" class="divide-y divide-slate-100"></ul>
+
+                <div class="px-4 py-2.5 border-y border-slate-200 bg-slate-50 space-y-2">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Сотрудники и контакты
+                    </div>
+                    <input
+                        id="user-search-input"
+                        type="text"
+                        placeholder="Поиск по имени или логину..."
+                        class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-900"
                     >
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="relative shrink-0">
-                                <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center">
-                                    {{ u.display_name[:2]|upper }}
-                                </div>
-                                <span
-                                    data-status-dot="{{ u.id }}"
-                                    class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white bg-slate-300"
-                                ></span>
-                            </div>
-                            <div class="min-w-0">
-                                <div class="text-sm font-medium text-slate-900 truncate">{{ u.display_name }}</div>
-                                <span class="inline-block mt-0.5 px-2 py-0.5 text-[11px] font-medium rounded-full {% if u.role_name == role_name %}bg-emerald-50 text-emerald-700 border border-emerald-200{% else %}bg-slate-100 text-slate-600 border border-slate-200{% endif %}">
-                                    {{ u.role_name }}
-                                </span>
-                            </div>
-                        </div>
-                        <span class="unread-badge hidden shrink-0 min-w-[20px] h-5 px-1.5 text-[11px] font-semibold bg-slate-900 text-white rounded-full inline-flex items-center justify-center">0</span>
-                    </button>
-                </li>
-                {% endfor %}
-            </ul>
+                    <div id="user-scope-tabs" class="grid grid-cols-3 gap-1 bg-slate-200/70 p-0.5 rounded-lg">
+                        <button
+                            type="button"
+                            data-scope="my_company"
+                            class="scope-tab px-2 py-1 text-[11px] font-medium rounded-md bg-white text-slate-900 shadow-sm transition-colors"
+                        >
+                            Моя компания
+                        </button>
+                        <button
+                            type="button"
+                            data-scope="contacts"
+                            class="scope-tab px-2 py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors"
+                        >
+                            Контакты
+                        </button>
+                        <button
+                            type="button"
+                            data-scope="all"
+                            class="scope-tab px-2 py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors"
+                        >
+                            Все компании
+                        </button>
+                    </div>
+                </div>
+                <ul id="user-list" class="divide-y divide-slate-100"></ul>
+            </div>
         </aside>
 
         <main class="flex-1 flex flex-col bg-slate-50 min-w-0">
@@ -100,12 +117,26 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443 48.282 48.282 0 005.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
                         </svg>
                     </div>
-                    <p class="text-sm font-medium text-slate-600">Выберите сотрудника слева, чтобы начать переписку</p>
+                    <p class="text-sm font-medium text-slate-600">Выберите чат или пользователя слева, чтобы начать переписку</p>
                 </div>
             </div>
 
-            <div class="p-4 bg-slate-50 shrink-0">
+            <div class="p-4 bg-slate-50 shrink-0 space-y-2">
+                <div id="file-preview" class="hidden bg-white border border-slate-200 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-slate-700 shadow-sm">
+                    <span id="file-preview-name" class="truncate font-medium"></span>
+                    <button id="clear-file-btn" type="button" class="text-slate-400 hover:text-slate-700 text-base leading-none shrink-0">&times;</button>
+                </div>
                 <form id="message-form" class="bg-white border border-slate-200 rounded-xl p-2 flex items-center gap-2 shadow-sm">
+                    <input id="file-input" type="file" class="hidden">
+                    <button
+                        id="attach-btn"
+                        type="button"
+                        disabled
+                        title="Прикрепить файл"
+                        class="px-2.5 py-2 text-base text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                        📎
+                    </button>
                     <input
                         id="message-input"
                         type="text"
@@ -129,21 +160,96 @@
         </main>
     </div>
 
+    <div id="group-modal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-slate-900">Создать группу</h2>
+                <button id="close-group-modal-btn" type="button" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+            </div>
+            <form id="group-form" class="p-5 space-y-4">
+                <div>
+                    <label for="group-name-input" class="block text-xs font-medium text-slate-700 mb-1.5">Название группы</label>
+                    <input
+                        id="group-name-input"
+                        type="text"
+                        required
+                        placeholder="Например: Отдел продаж"
+                        class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-slate-900"
+                    >
+                </div>
+                <div>
+                    <div class="text-xs font-medium text-slate-700 mb-1.5">Участники</div>
+                    <input
+                        id="group-user-search"
+                        type="text"
+                        placeholder="Поиск по имени или компании..."
+                        class="w-full px-3 py-1.5 mb-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-slate-900"
+                    >
+                    <div class="max-h-56 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100">
+                        {% for u in users %}
+                        <label
+                            data-search="{{ (u.display_name ~ ' ' ~ u.company_name)|lower }}"
+                            class="group-member-option flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 cursor-pointer"
+                        >
+                            <input type="checkbox" name="member_ids" value="{{ u.id }}" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-sm font-medium text-slate-900 truncate">{{ u.display_name }}</div>
+                                <div class="text-xs text-slate-500 truncate">{{ u.company_name }} · {{ u.role_name }}</div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button id="cancel-group-modal-btn" type="button" class="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg">
+                        Отмена
+                    </button>
+                    <button type="submit" class="px-4 py-2 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg">
+                        Создать
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         const currentUserId = {{ user_id | tojson }};
-        let activeUserId = null;
+        let activeChatId = null;
+        let chatsCache = [];
+        const onlineUsers = new Set();
+        const unreadCounts = new Map();
 
-        const userItems = document.querySelectorAll('.user-item');
+        const chatListEl = document.getElementById('chat-list');
+        const userListEl = document.getElementById('user-list');
+        const userSearchInput = document.getElementById('user-search-input');
+        const scopeTabs = document.querySelectorAll('.scope-tab');
+        let activeScope = 'my_company';
+        let userSearchTimer = null;
+
         const messagesEl = document.getElementById('messages');
         const messageForm = document.getElementById('message-form');
         const messageInput = document.getElementById('message-input');
         const sendButton = document.getElementById('send-button');
+        const fileInput = document.getElementById('file-input');
+        const attachBtn = document.getElementById('attach-btn');
+        const filePreview = document.getElementById('file-preview');
+        const filePreviewName = document.getElementById('file-preview-name');
+        const clearFileBtn = document.getElementById('clear-file-btn');
         const chatHeader = document.getElementById('chat-header');
         const chatHeaderAvatar = document.getElementById('chat-header-avatar');
         const chatHeaderName = document.getElementById('chat-header-name');
         const chatHeaderCompany = document.getElementById('chat-header-company');
         const wsStatusDot = document.getElementById('ws-status-dot');
         const wsStatusText = document.getElementById('ws-status-text');
+
+        const groupModal = document.getElementById('group-modal');
+        const openGroupModalBtn = document.getElementById('open-group-modal-btn');
+        const closeGroupModalBtn = document.getElementById('close-group-modal-btn');
+        const cancelGroupModalBtn = document.getElementById('cancel-group-modal-btn');
+        const groupForm = document.getElementById('group-form');
+        const groupNameInput = document.getElementById('group-name-input');
+        const groupUserSearch = document.getElementById('group-user-search');
+        const groupMemberOptions = document.querySelectorAll('.group-member-option');
 
         let ws = null;
         let reconnectTimer = null;
@@ -161,15 +267,157 @@
         }
 
         function setUserOnline(userId, isOnline) {
-            const dot = document.querySelector(`[data-status-dot="${userId}"]`);
-            if (!dot) return;
             if (isOnline) {
-                dot.classList.remove('bg-slate-300');
-                dot.classList.add('bg-emerald-500');
+                onlineUsers.add(userId);
             } else {
-                dot.classList.remove('bg-emerald-500');
-                dot.classList.add('bg-slate-300');
+                onlineUsers.delete(userId);
             }
+            document.querySelectorAll(`[data-status-dot="${userId}"]`).forEach((dot) => {
+                if (isOnline) {
+                    dot.classList.remove('bg-slate-300');
+                    dot.classList.add('bg-emerald-500');
+                } else {
+                    dot.classList.remove('bg-emerald-500');
+                    dot.classList.add('bg-slate-300');
+                }
+            });
+        }
+
+        function renderChats() {
+            chatListEl.innerHTML = '';
+
+            if (chatsCache.length === 0) {
+                const empty = document.createElement('li');
+                empty.className = 'px-4 py-4 text-xs text-slate-400 text-center';
+                empty.textContent = 'Пока нет активных чатов';
+                chatListEl.appendChild(empty);
+                return;
+            }
+
+            chatsCache.forEach((chat) => {
+                const li = document.createElement('li');
+                const isActive = chat.id === activeChatId;
+
+                const row = document.createElement('div');
+                row.dataset.chatId = String(chat.id);
+                row.className = `chat-item w-full px-4 py-3 border-l-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                    isActive
+                        ? 'bg-slate-100 border-slate-900'
+                        : 'border-transparent hover:bg-slate-50'
+                }`;
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-3 min-w-0 flex-1';
+
+                const avatarWrap = document.createElement('div');
+                avatarWrap.className = 'relative shrink-0';
+
+                const avatar = document.createElement('div');
+                avatar.className = `w-9 h-9 rounded-full text-xs font-semibold flex items-center justify-center ${
+                    chat.type === 'group'
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-slate-200 text-slate-700'
+                }`;
+                avatar.textContent = (chat.name || 'Ч').slice(0, 2).toUpperCase();
+                avatarWrap.appendChild(avatar);
+
+                if (chat.type === 'direct' && chat.other_user_id) {
+                    const dot = document.createElement('span');
+                    dot.dataset.statusDot = chat.other_user_id;
+                    const isOnline = onlineUsers.has(chat.other_user_id);
+                    dot.className = `absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white ${
+                        isOnline ? 'bg-emerald-500' : 'bg-slate-300'
+                    }`;
+                    avatarWrap.appendChild(dot);
+                }
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+
+                const titleRow = document.createElement('div');
+                titleRow.className = 'flex items-center gap-1.5 min-w-0';
+
+                if (chat.is_pinned) {
+                    const pinIcon = document.createElement('span');
+                    pinIcon.className = 'text-xs shrink-0';
+                    pinIcon.textContent = '📌';
+                    titleRow.appendChild(pinIcon);
+                }
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'text-sm font-medium text-slate-900 truncate';
+                nameEl.textContent = chat.name;
+                titleRow.appendChild(nameEl);
+
+                if (chat.type === 'direct' && chat.company_name) {
+                    const compEl = document.createElement('span');
+                    compEl.className = 'text-[11px] text-slate-400 truncate';
+                    compEl.textContent = `· ${chat.company_name}`;
+                    titleRow.appendChild(compEl);
+                }
+
+                const subEl = document.createElement('div');
+                subEl.className = 'text-[11px] text-slate-500 truncate mt-0.5';
+                subEl.textContent = chat.type === 'group'
+                    ? `Группа · ${chat.members_count} участн.`
+                    : chat.company_name;
+
+                info.appendChild(titleRow);
+                info.appendChild(subEl);
+
+                left.appendChild(avatarWrap);
+                left.appendChild(info);
+
+                const right = document.createElement('div');
+                right.className = 'flex items-center gap-1.5 shrink-0';
+
+                const unread = unreadCounts.get(chat.id) || 0;
+                const badge = document.createElement('span');
+                badge.className = `unread-badge min-w-[20px] h-5 px-1.5 text-[11px] font-semibold bg-slate-900 text-white rounded-full inline-flex items-center justify-center ${
+                    unread > 0 ? '' : 'hidden'
+                }`;
+                badge.textContent = String(unread);
+                right.appendChild(badge);
+
+                const pinBtn = document.createElement('button');
+                pinBtn.type = 'button';
+                pinBtn.title = chat.is_pinned ? 'Открепить' : 'Закрепить';
+                pinBtn.className = `p-1 rounded hover:bg-slate-200 text-xs transition-colors ${
+                    chat.is_pinned ? 'text-slate-900' : 'text-slate-400'
+                }`;
+                pinBtn.textContent = '📌';
+                pinBtn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const res = await fetch(`/api/chats/${chat.id}/pin`, { method: 'POST' });
+                    if (res.ok) {
+                        await loadChats();
+                    }
+                });
+                right.appendChild(pinBtn);
+
+                row.appendChild(left);
+                row.appendChild(right);
+
+                row.addEventListener('click', () => {
+                    selectChat(chat.id);
+                });
+
+                li.appendChild(row);
+                chatListEl.appendChild(li);
+            });
+        }
+
+        async function loadChats() {
+            const response = await fetch('/api/chats');
+            if (!response.ok) return;
+            chatsCache = await response.json();
+            renderChats();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return `${bytes} Б`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} КБ`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
         }
 
         function renderMessage(msg) {
@@ -182,48 +430,103 @@
                 ? 'max-w-md px-4 py-2.5 bg-slate-900 text-white rounded-2xl rounded-br-sm text-sm shadow-sm'
                 : 'max-w-md px-4 py-2.5 bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-bl-sm text-sm shadow-sm';
 
-            const textEl = document.createElement('div');
-            textEl.className = 'whitespace-pre-wrap break-words leading-relaxed';
-            textEl.textContent = msg.text;
+            if (!isOwn) {
+                const senderEl = document.createElement('div');
+                senderEl.className = 'text-[11px] font-semibold text-slate-500 mb-1';
+                senderEl.textContent = `${msg.sender_name} · ${msg.sender_company || 'Без компании'}`;
+                bubble.appendChild(senderEl);
+            }
+
+            if (Array.isArray(msg.attachments) && msg.attachments.length > 0) {
+                const attContainer = document.createElement('div');
+                attContainer.className = msg.text ? 'space-y-2 mb-2' : 'space-y-2';
+
+                msg.attachments.forEach((att) => {
+                    if (att.mime_type && att.mime_type.startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = att.file_url;
+                        img.alt = att.file_name;
+                        img.className = 'rounded-lg max-w-xs max-h-64 object-cover cursor-pointer';
+                        img.addEventListener('click', () => {
+                            window.open(att.file_url, '_blank');
+                        });
+                        attContainer.appendChild(img);
+                    } else {
+                        const link = document.createElement('a');
+                        link.href = att.file_url;
+                        link.target = '_blank';
+                        link.download = att.file_name;
+                        link.className = isOwn
+                            ? 'flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-colors'
+                            : 'flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors';
+
+                        const icon = document.createElement('span');
+                        icon.className = 'text-lg shrink-0';
+                        icon.textContent = '📄';
+
+                        const meta = document.createElement('div');
+                        meta.className = 'min-w-0 flex-1';
+
+                        const fname = document.createElement('div');
+                        fname.className = 'text-xs font-medium truncate';
+                        fname.textContent = att.file_name;
+
+                        const fsize = document.createElement('div');
+                        fsize.className = 'text-[11px] text-slate-400';
+                        fsize.textContent = formatFileSize(att.file_size || 0);
+
+                        meta.appendChild(fname);
+                        meta.appendChild(fsize);
+                        link.appendChild(icon);
+                        link.appendChild(meta);
+                        attContainer.appendChild(link);
+                    }
+                });
+
+                bubble.appendChild(attContainer);
+            }
+
+            if (msg.text) {
+                const textEl = document.createElement('div');
+                textEl.className = 'whitespace-pre-wrap break-words leading-relaxed';
+                textEl.textContent = msg.text;
+                bubble.appendChild(textEl);
+            }
 
             const timeEl = document.createElement('div');
             timeEl.className = `text-[11px] mt-1 ${isOwn ? 'text-slate-400 text-right' : 'text-slate-400 text-left'}`;
             const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             timeEl.textContent = time;
 
-            bubble.appendChild(textEl);
             bubble.appendChild(timeEl);
             wrapper.appendChild(bubble);
             messagesEl.appendChild(wrapper);
             messagesEl.scrollTop = messagesEl.scrollHeight;
         }
 
-        async function selectUser(userId, itemEl) {
-            activeUserId = userId;
+        async function selectChat(chatId) {
+            const numericId = Number(chatId);
+            const chat = chatsCache.find((c) => c.id === numericId);
+            if (!chat) return;
 
-            userItems.forEach((el) => {
-                el.classList.remove('bg-slate-100', 'border-slate-900');
-                el.classList.add('border-transparent');
-            });
-            itemEl.classList.remove('border-transparent');
-            itemEl.classList.add('bg-slate-100', 'border-slate-900');
+            activeChatId = numericId;
+            unreadCounts.set(numericId, 0);
+            window.history.replaceState(null, '', '?chat_id=' + encodeURIComponent(numericId));
+            renderChats();
 
-            const badge = itemEl.querySelector('.unread-badge');
-            badge.textContent = '0';
-            badge.classList.add('hidden');
-
-            const displayName = itemEl.dataset.displayName || '';
-            const roleName = itemEl.dataset.role || '';
-            chatHeaderAvatar.textContent = displayName.slice(0, 2).toUpperCase();
-            chatHeaderName.textContent = displayName;
-            chatHeaderCompany.textContent = roleName;
+            chatHeaderAvatar.textContent = (chat.name || 'Ч').slice(0, 2).toUpperCase();
+            chatHeaderName.textContent = chat.name;
+            chatHeaderCompany.textContent = chat.type === 'group'
+                ? `${chat.members_count} участн.`
+                : chat.company_name;
             chatHeader.classList.remove('hidden');
 
             messageInput.disabled = false;
             sendButton.disabled = false;
+            attachBtn.disabled = false;
             messageInput.focus();
 
-            const response = await fetch(`/messages/${userId}`);
+            const response = await fetch(`/api/chats/${numericId}/messages`);
             if (!response.ok) return;
             const history = await response.json();
 
@@ -231,30 +534,230 @@
             history.forEach(renderMessage);
         }
 
-        userItems.forEach((item) => {
-            item.addEventListener('click', () => {
-                const userId = item.dataset.userId;
-                window.history.replaceState(null, '', '?user=' + encodeURIComponent(userId));
-                selectUser(userId, item);
+        async function loadUsers() {
+            const search = userSearchInput.value.trim();
+            const params = new URLSearchParams({ search, scope: activeScope });
+            const response = await fetch(`/api/users?${params.toString()}`);
+            if (!response.ok) return;
+            const users = await response.json();
+
+            userListEl.innerHTML = '';
+            if (users.length === 0) {
+                const empty = document.createElement('li');
+                empty.className = 'px-4 py-4 text-xs text-slate-400 text-center';
+                empty.textContent = 'Пользователи не найдены';
+                userListEl.appendChild(empty);
+                return;
+            }
+
+            users.forEach((u) => {
+                const li = document.createElement('li');
+                const row = document.createElement('div');
+                row.className = 'user-item w-full text-left px-4 py-3 border-l-2 border-transparent hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer transition-colors';
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-3 min-w-0 flex-1';
+
+                const avatarWrap = document.createElement('div');
+                avatarWrap.className = 'relative shrink-0';
+
+                const avatar = document.createElement('div');
+                avatar.className = 'w-9 h-9 rounded-full bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center';
+                avatar.textContent = (u.display_name || '?').slice(0, 2).toUpperCase();
+
+                const dot = document.createElement('span');
+                dot.dataset.statusDot = u.id;
+                const isOnline = onlineUsers.has(u.id);
+                dot.className = `absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white ${
+                    isOnline ? 'bg-emerald-500' : 'bg-slate-300'
+                }`;
+
+                avatarWrap.appendChild(avatar);
+                avatarWrap.appendChild(dot);
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+
+                const nameRow = document.createElement('div');
+                nameRow.className = 'flex items-center gap-1.5 min-w-0';
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'text-sm font-medium text-slate-900 truncate';
+                nameEl.textContent = u.display_name;
+
+                const compEl = document.createElement('span');
+                compEl.className = 'text-[11px] text-slate-400 truncate';
+                compEl.textContent = `· ${u.company_name}`;
+
+                nameRow.appendChild(nameEl);
+                nameRow.appendChild(compEl);
+
+                const roleEl = document.createElement('span');
+                roleEl.className = 'inline-block mt-0.5 px-2 py-0.5 text-[11px] font-medium rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+                roleEl.textContent = u.role_name;
+
+                info.appendChild(nameRow);
+                info.appendChild(roleEl);
+
+                left.appendChild(avatarWrap);
+                left.appendChild(info);
+                row.appendChild(left);
+
+                if (!u.is_my_company) {
+                    const contactBtn = document.createElement('button');
+                    contactBtn.type = 'button';
+                    contactBtn.className = u.is_contact
+                        ? 'shrink-0 px-2 py-1 text-[11px] font-medium rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors'
+                        : 'shrink-0 px-2 py-1 text-[11px] font-medium rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors';
+                    contactBtn.textContent = u.is_contact ? '✓ В контактах' : '+ В контакты';
+
+                    contactBtn.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        const method = u.is_contact ? 'DELETE' : 'POST';
+                        const res = await fetch(`/api/contacts/${encodeURIComponent(u.id)}`, { method });
+                        if (res.ok) {
+                            await loadUsers();
+                        }
+                    });
+
+                    row.appendChild(contactBtn);
+                }
+
+                row.addEventListener('click', async () => {
+                    const res = await fetch(`/api/chats/direct/${encodeURIComponent(u.id)}`, {
+                        method: 'POST',
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    await loadChats();
+                    await selectChat(data.chat_id);
+                });
+
+                li.appendChild(row);
+                userListEl.appendChild(li);
+            });
+        }
+
+        scopeTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                activeScope = tab.dataset.scope;
+                scopeTabs.forEach((t) => {
+                    if (t === tab) {
+                        t.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+                        t.classList.remove('text-slate-600');
+                    } else {
+                        t.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+                        t.classList.add('text-slate-600');
+                    }
+                });
+                loadUsers();
             });
         });
 
-        const initialUserId = new URLSearchParams(window.location.search).get('user');
-        if (initialUserId) {
-            const targetItem = Array.from(userItems).find((el) => el.dataset.userId === initialUserId);
-            if (targetItem) {
-                targetItem.click();
-            }
+        userSearchInput.addEventListener('input', () => {
+            if (userSearchTimer) clearTimeout(userSearchTimer);
+            userSearchTimer = setTimeout(loadUsers, 250);
+        });
+
+        function filterGroupMembers() {
+            const q = groupUserSearch.value.trim().toLowerCase();
+            groupMemberOptions.forEach((label) => {
+                const text = label.dataset.search || '';
+                label.classList.toggle('hidden', q !== '' && !text.includes(q));
+            });
         }
 
-        messageForm.addEventListener('submit', (e) => {
+        groupUserSearch.addEventListener('input', filterGroupMembers);
+
+        openGroupModalBtn.addEventListener('click', () => {
+            groupModal.classList.remove('hidden');
+            groupNameInput.focus();
+        });
+
+        function closeGroupModal() {
+            groupModal.classList.add('hidden');
+            groupForm.reset();
+            groupUserSearch.value = '';
+            filterGroupMembers();
+        }
+
+        closeGroupModalBtn.addEventListener('click', closeGroupModal);
+        cancelGroupModalBtn.addEventListener('click', closeGroupModal);
+        groupModal.addEventListener('click', (e) => {
+            if (e.target === groupModal) closeGroupModal();
+        });
+
+        groupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!activeUserId) return;
-            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+            const name = groupNameInput.value.trim();
+            if (!name) return;
+
+            const memberIds = Array.from(
+                groupForm.querySelectorAll('input[name="member_ids"]:checked')
+            ).map((el) => el.value);
+
+            const res = await fetch('/api/chats/group', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, member_ids: memberIds }),
+            });
+            if (!res.ok) return;
+
+            const data = await res.json();
+            closeGroupModal();
+            await loadChats();
+            await selectChat(data.chat_id);
+        });
+
+        function clearSelectedFile() {
+            fileInput.value = '';
+            filePreviewName.textContent = '';
+            filePreview.classList.add('hidden');
+        }
+
+        attachBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            if (file) {
+                filePreviewName.textContent = file.name;
+                filePreview.classList.remove('hidden');
+            } else {
+                clearSelectedFile();
+            }
+        });
+
+        clearFileBtn.addEventListener('click', clearSelectedFile);
+
+        messageForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!activeChatId) return;
+
             const text = messageInput.value.trim();
+            const file = fileInput.files[0];
+
+            if (file) {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('text', text);
+
+                const res = await fetch(`/api/chats/${activeChatId}/upload`, {
+                    method: 'POST',
+                    body: formData,
+                });
+                if (res.ok) {
+                    messageInput.value = '';
+                    clearSelectedFile();
+                }
+                return;
+            }
+
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
             if (!text) return;
 
-            ws.send(JSON.stringify({ receiver_id: activeUserId, text }));
+            ws.send(JSON.stringify({ chat_id: activeChatId, text }));
             messageInput.value = '';
         });
 
@@ -276,14 +779,15 @@
                 reconnectTimer = setTimeout(connectWS, 2500);
             };
 
-            ws.onmessage = (event) => {
+            ws.onmessage = async (event) => {
                 const msg = JSON.parse(event.data);
 
                 if (msg.type === 'online_list') {
-                    const onlineSet = new Set(msg.user_ids || []);
+                    onlineUsers.clear();
+                    (msg.user_ids || []).forEach((uid) => onlineUsers.add(uid));
                     document.querySelectorAll('[data-status-dot]').forEach((dot) => {
                         const uid = dot.dataset.statusDot;
-                        setUserOnline(uid, onlineSet.has(uid));
+                        setUserOnline(uid, onlineUsers.has(uid));
                     });
                     return;
                 }
@@ -295,30 +799,26 @@
 
                 if (msg.type !== 'message') return;
 
-                const isOwn = msg.sender_id === currentUserId;
-
-                if (isOwn) {
-                    if (msg.receiver_id === activeUserId) {
-                        renderMessage(msg);
-                    }
+                if (msg.chat_id === activeChatId) {
+                    renderMessage(msg);
                     return;
                 }
 
-                if (msg.sender_id === activeUserId) {
-                    renderMessage(msg);
-                } else {
-                    const senderItem = document.querySelector(`.user-item[data-user-id="${msg.sender_id}"]`);
-                    if (senderItem) {
-                        const badge = senderItem.querySelector('.unread-badge');
-                        const count = Number(badge.textContent || '0') + 1;
-                        badge.textContent = String(count);
-                        badge.classList.remove('hidden');
-                    }
+                if (msg.sender_id !== currentUserId) {
+                    unreadCounts.set(msg.chat_id, (unreadCounts.get(msg.chat_id) || 0) + 1);
                 }
+                await loadChats();
             };
         }
 
-        connectWS();
+        (async () => {
+            await Promise.all([loadChats(), loadUsers()]);
+            const initialChatId = new URLSearchParams(window.location.search).get('chat_id');
+            if (initialChatId) {
+                await selectChat(initialChatId);
+            }
+            connectWS();
+        })();
 
         window.addEventListener('beforeunload', () => {
             if (ws) ws.close();
