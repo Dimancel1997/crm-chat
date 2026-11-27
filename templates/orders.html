@@ -314,6 +314,10 @@
                                 <option value="calendar">Календарные дни</option>
                             </select>
                         </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Дата доставки (старт таймера)</label>
+                            <input id="dr-delivered-at" type="date" class="w-full px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
+                        </div>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <div id="dr-dates-summary" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
@@ -969,12 +973,14 @@
             document.getElementById('dr-payment-type').value = order.payment_type;
             document.getElementById('dr-term-days').value = order.payment_term_days;
             document.getElementById('dr-term-type').value = order.payment_term_type;
+            document.getElementById('dr-delivered-at').value = order.delivered_at ? order.delivered_at.slice(0, 10) : '';
 
             document.getElementById('drawer-deadline-info').innerHTML = renderDeadlineBadge(order);
-            const parts = [];
-            if (order.delivered_at) parts.push(`Доставлен: ${formatDate(order.delivered_at)}`);
-            if (order.payment_due_date) parts.push(`Дедлайн оплаты: ${formatDate(order.payment_due_date)}`);
-            document.getElementById('dr-dates-summary').textContent = parts.join(' • ') || 'Дата доставки не задана';
+            const hasTimerStart = (order.payment_trigger_status === 'shipped' ? order.shipped_at : order.delivered_at);
+            document.getElementById('dr-dates-summary').textContent =
+                (Number(order.payment_term_days) > 0 && hasTimerStart && order.payment_due_date)
+                    ? `Дедлайн оплаты: ${formatDate(order.payment_due_date)}`
+                    : '';
 
             // Items
             const itemsTbody = document.getElementById('drawer-items-tbody');
@@ -1056,11 +1062,13 @@
 
         document.getElementById('save-conditions-btn').addEventListener('click', async () => {
             if (!activeOrderId) return;
+            const deliveredAtVal = document.getElementById('dr-delivered-at').value;
             const payload = {
                 warehouse_id: Number(document.getElementById('dr-warehouse').value),
                 payment_type: document.getElementById('dr-payment-type').value,
                 payment_term_days: Number(document.getElementById('dr-term-days').value || 0),
                 payment_term_type: document.getElementById('dr-term-type').value,
+                delivered_at: deliveredAtVal ? deliveredAtVal : null,
             };
             const res = await fetch(`/api/orders/${activeOrderId}`, {
                 method: 'PATCH',
@@ -1069,6 +1077,11 @@
             });
             if (res.ok) {
                 const updated = await res.json();
+                const idx = orders.findIndex(o => o.id === updated.id);
+                if (idx !== -1) {
+                    orders[idx] = { ...orders[idx], ...updated, items_count: (updated.items || []).length };
+                    renderOrders();
+                }
                 renderDrawer(updated);
                 await loadOrders();
             }
