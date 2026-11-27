@@ -45,8 +45,18 @@ def run_startup_migrations():
 
 
 @app.get("/")
-def root():
-    return RedirectResponse(url="/chat")
+def root(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse(url="/login", status_code=303)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="app.html",
+        context={
+            "current_user": user,
+        },
+    )
 
 
 @app.get("/login")
@@ -85,7 +95,7 @@ def login(
             context={"error": "Неверный логин или пароль"},
         )
 
-    response = RedirectResponse(url="/chat", status_code=303)
+    response = RedirectResponse(url="/", status_code=303)
     response.set_cookie(key="user_id", value=user.id, httponly=True)
     return response
 

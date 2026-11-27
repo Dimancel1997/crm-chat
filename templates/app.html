@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM</title>
+    <script>
+        if (localStorage.getItem('chat_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+    </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 h-[100dvh] w-full max-w-full overflow-hidden flex flex-col md:flex-row antialiased">
+    <!-- Desktop Left Navigation -->
+    <aside class="hidden md:flex w-14 shrink-0 border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/90 flex-col items-center justify-between py-4">
+        <div class="flex flex-col items-center gap-3">
+            <button
+                type="button"
+                data-app-tab="chats"
+                title="Чаты"
+                class="app-nav-btn w-10 h-10 flex items-center justify-center rounded-xl transition-colors bg-indigo-600/90 dark:bg-indigo-500/80 text-white"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+            </button>
+            <button
+                type="button"
+                data-app-tab="orders"
+                title="Заказы"
+                class="app-nav-btn w-10 h-10 flex items-center justify-center rounded-xl transition-colors text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/60 hover:text-slate-900 dark:hover:text-slate-100"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="flex flex-col items-center gap-3">
+            <button
+                type="button"
+                id="app-theme-toggle-desktop"
+                title="Переключить тему"
+                class="app-theme-toggle w-10 h-10 flex items-center justify-center rounded-xl text-base text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors"
+            >
+                🌙
+            </button>
+            <a
+                href="/logout"
+                title="Выйти"
+                class="w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Iframe Container -->
+    <main class="flex-1 min-w-0 min-h-0 relative w-full h-full">
+        <iframe
+            id="frame-chats"
+            src="/chat?embed=1"
+            class="w-full h-full border-0 block"
+        ></iframe>
+        <iframe
+            id="frame-orders"
+            data-src="/orders?embed=1"
+            class="w-full h-full border-0 hidden"
+        ></iframe>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="flex md:hidden h-14 shrink-0 border-t border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md items-center justify-around px-2">
+        <button
+            type="button"
+            data-app-tab="chats"
+            class="app-mobile-nav-btn flex flex-col items-center justify-center gap-0.5 px-4 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 transition-colors"
+        >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            <span>Чаты</span>
+        </button>
+        <button
+            type="button"
+            data-app-tab="orders"
+            class="app-mobile-nav-btn flex flex-col items-center justify-center gap-0.5 px-4 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors"
+        >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+            </svg>
+            <span>Заказы</span>
+        </button>
+        <button
+            type="button"
+            id="app-theme-toggle-mobile"
+            class="app-theme-toggle flex flex-col items-center justify-center gap-0.5 px-3 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors"
+        >
+            <span class="app-theme-icon text-base leading-5">🌙</span>
+            <span>Тема</span>
+        </button>
+        <a
+            href="/logout"
+            class="flex flex-col items-center justify-center gap-0.5 px-3 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+        >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+            </svg>
+            <span>Выйти</span>
+        </a>
+    </nav>
+
+    <script>
+        const frameChats = document.getElementById('frame-chats');
+        const frameOrders = document.getElementById('frame-orders');
+        const desktopNavBtns = document.querySelectorAll('.app-nav-btn');
+        const mobileNavBtns = document.querySelectorAll('.app-mobile-nav-btn');
+        const themeBtns = document.querySelectorAll('.app-theme-toggle');
+
+        function setActiveTab(tab) {
+            if (tab === 'orders') {
+                if (!frameOrders.getAttribute('src')) {
+                    frameOrders.setAttribute('src', frameOrders.dataset.src);
+                }
+                frameChats.classList.remove('block');
+                frameChats.classList.add('hidden');
+                frameOrders.classList.remove('hidden');
+                frameOrders.classList.add('block');
+            } else {
+                frameOrders.classList.remove('block');
+                frameOrders.classList.add('hidden');
+                frameChats.classList.remove('hidden');
+                frameChats.classList.add('block');
+            }
+
+            desktopNavBtns.forEach((btn) => {
+                const isActive = btn.dataset.appTab === tab;
+                btn.className = isActive
+                    ? 'app-nav-btn w-10 h-10 flex items-center justify-center rounded-xl transition-colors bg-indigo-600/90 dark:bg-indigo-500/80 text-white'
+                    : 'app-nav-btn w-10 h-10 flex items-center justify-center rounded-xl transition-colors text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/60 hover:text-slate-900 dark:hover:text-slate-100';
+            });
+
+            mobileNavBtns.forEach((btn) => {
+                const isActive = btn.dataset.appTab === tab;
+                btn.className = isActive
+                    ? 'app-mobile-nav-btn flex flex-col items-center justify-center gap-0.5 px-4 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 transition-colors'
+                    : 'app-mobile-nav-btn flex flex-col items-center justify-center gap-0.5 px-4 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors';
+            });
+        }
+
+        desktopNavBtns.forEach((btn) => {
+            btn.addEventListener('click', () => setActiveTab(btn.dataset.appTab));
+        });
+        mobileNavBtns.forEach((btn) => {
+            btn.addEventListener('click', () => setActiveTab(btn.dataset.appTab));
+        });
+
+        function updateThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const icon = isDark ? '☀️' : '🌙';
+            document.getElementById('app-theme-toggle-desktop').textContent = icon;
+            document.querySelector('#app-theme-toggle-mobile .app-theme-icon').textContent = icon;
+        }
+
+        function broadcastThemeToFrames(theme) {
+            [frameChats, frameOrders].forEach((frame) => {
+                if (frame && frame.contentWindow && frame.getAttribute('src')) {
+                    frame.contentWindow.postMessage({ type: 'theme-change', theme }, '*');
+                }
+            });
+        }
+
+        function applyTheme(isDark, shouldBroadcast = true) {
+            document.documentElement.classList.toggle('dark', isDark);
+            updateThemeIcons();
+            if (shouldBroadcast) {
+                broadcastThemeToFrames(isDark ? 'dark' : 'light');
+            }
+        }
+
+        updateThemeIcons();
+
+        themeBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const isDark = !document.documentElement.classList.contains('dark');
+                localStorage.setItem('chat_theme', isDark ? 'dark' : 'light');
+                applyTheme(isDark, true);
+            });
+        });
+
+        [frameChats, frameOrders].forEach((frame) => {
+            frame.addEventListener('load', () => {
+                const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+                if (frame.contentWindow) {
+                    frame.contentWindow.postMessage({ type: 'theme-change', theme }, '*');
+                }
+            });
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'chat_theme') {
+                applyTheme(e.newValue === 'dark', true);
+            }
+        });
+
+        window.addEventListener('message', (e) => {
+            if (e.data && e.data.type === 'theme-change') {
+                const isDark = e.data.theme === 'dark';
+                localStorage.setItem('chat_theme', isDark ? 'dark' : 'light');
+                applyTheme(isDark, true);
+            }
+        });
+    </script>
+</body>
+</html>

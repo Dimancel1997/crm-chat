@@ -14,18 +14,18 @@
         tailwind.config = { darkMode: 'class' };
     </script>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 h-[100dvh] w-full max-w-full overflow-hidden flex flex-col antialiased">
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 h-[100dvh] w-full max-w-full overflow-hidden flex flex-col antialiased">
     <!-- Top Bar -->
-    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0">
+    <header class="bg-white dark:bg-slate-800/90 border-b border-slate-200/80 dark:border-slate-700/80 shrink-0">
         <div class="px-3 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
                 <h1 class="text-base md:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">Заказы</h1>
 
-                <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                <div class="inline-flex bg-slate-100 dark:bg-slate-900/60 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700/80">
                     <button
                         id="view-kanban-btn"
                         type="button"
-                        class="px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm transition-colors"
+                        class="px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm transition-colors"
                     >
                         Канбан
                     </button>
@@ -44,11 +44,11 @@
                     id="search-input"
                     type="text"
                     placeholder="Поиск по номеру или клиенту..."
-                    class="w-full sm:w-56 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 rounded-lg focus:outline-none focus:border-blue-500"
+                    class="w-full sm:w-56 px-3 py-1.5 text-xs bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 placeholder-slate-400 rounded-lg focus:outline-none focus:border-indigo-400"
                 >
                 <select
                     id="warehouse-filter"
-                    class="px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:border-blue-500"
+                    class="px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:border-indigo-400"
                 >
                     <option value="">Все склады</option>
                 </select>
@@ -56,14 +56,14 @@
                     id="archive-toggle-btn"
                     type="button"
                     aria-pressed="false"
-                    class="px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer relative z-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                    class="px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer relative z-10 bg-white dark:bg-slate-800 border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                     Архив оплаченных
                 </button>
                 <button
                     id="new-order-btn"
                     type="button"
-                    class="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors shrink-0"
+                    class="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600/90 dark:bg-indigo-500/80 hover:bg-indigo-600 dark:hover:bg-indigo-500 rounded-lg transition-colors shrink-0"
                 >
                     + Новый заказ
                 </button>
@@ -71,19 +71,19 @@
                     id="theme-toggle-btn"
                     type="button"
                     title="Переключить тему"
-                    class="p-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                    class="p-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 rounded-lg transition-colors"
                 >
                     🌙
                 </button>
-                <div class="hidden sm:flex items-center gap-2 pl-1 border-l border-slate-200 dark:border-slate-800">
-                    <div class="w-7 h-7 rounded-full bg-slate-900 dark:bg-blue-600 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                <div class="hidden sm:flex items-center gap-2 pl-1 border-l border-slate-200/80 dark:border-slate-700/80">
+                    <div class="w-7 h-7 rounded-full bg-slate-800 dark:bg-indigo-500/80 text-white text-xs font-semibold flex items-center justify-center shrink-0">
                         {{ current_user.display_name[:1]|upper }}
                     </div>
                     <span class="text-xs font-medium text-slate-700 dark:text-slate-200 max-w-[120px] truncate">{{ current_user.display_name }}</span>
                 </div>
                 <a
                     href="/logout"
-                    class="px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                    class="px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors"
                 >
                     Выйти
                 </a>
@@ -94,11 +94,11 @@
     <!-- Main Content + Left Nav -->
     <div class="flex-1 flex flex-row min-h-0 w-full max-w-full overflow-hidden">
         <!-- Desktop Bitrix24 Rail -->
-        <nav class="hidden md:flex w-14 shrink-0 border-r border-slate-800 bg-slate-900 text-slate-300 flex-col items-center py-4 gap-4">
+        <nav id="desktop-nav" class="hidden md:flex w-14 shrink-0 border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/90 text-slate-500 dark:text-slate-400 flex-col items-center py-4 gap-4">
             <a
-                href="/"
+                href="/chat"
                 title="Чаты"
-                class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition-colors"
+                class="w-10 h-10 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/60 rounded-xl transition-colors"
             >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -107,7 +107,7 @@
             <a
                 href="/orders"
                 title="Заказы"
-                class="w-10 h-10 flex items-center justify-center bg-blue-600 text-white rounded-xl transition-colors"
+                class="w-10 h-10 flex items-center justify-center bg-indigo-600/90 dark:bg-indigo-500/80 text-white rounded-xl transition-colors"
             >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
@@ -116,7 +116,7 @@
         </nav>
 
         <!-- Workspace -->
-        <main class="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden pb-20 md:pb-0">
+        <main id="orders-main" class="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden pb-20 md:pb-0">
             <!-- Kanban View -->
             <div id="kanban-view" class="flex-1 overflow-x-auto lg:overflow-x-hidden overflow-y-hidden p-4">
                 <div id="kanban-board" class="flex flex-row lg:grid lg:grid-cols-5 gap-3 h-full min-w-max lg:min-w-0 lg:w-full"></div>
@@ -124,10 +124,10 @@
 
             <!-- List View -->
             <div id="list-view" class="hidden flex-1 overflow-auto p-4">
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+                <div class="bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-xl overflow-hidden shadow-sm">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
-                            <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                            <tr class="border-b border-slate-200/80 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                 <th class="px-4 py-3 font-semibold">Номер</th>
                                 <th class="px-4 py-3 font-semibold">Клиент</th>
                                 <th class="px-4 py-3 font-semibold">Статус</th>
@@ -137,7 +137,7 @@
                                 <th class="px-4 py-3 font-semibold">Срок</th>
                             </tr>
                         </thead>
-                        <tbody id="list-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        <tbody id="list-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
                     </table>
                 </div>
             </div>
@@ -145,10 +145,10 @@
     </div>
 
     <!-- Mobile Bottom Floating Navigation -->
-    <nav class="md:hidden fixed bottom-4 left-4 right-4 z-30 flex justify-around items-center h-14 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md shadow-lg border border-slate-200/80 dark:border-slate-700/80">
+    <nav id="mobile-nav" class="md:hidden fixed bottom-4 left-4 right-4 z-30 flex justify-around items-center h-14 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md shadow-lg border border-slate-200/80 dark:border-slate-700/80">
         <a
-            href="/"
-            class="flex flex-col items-center justify-center gap-0.5 px-6 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            href="/chat"
+            class="flex flex-col items-center justify-center gap-0.5 px-6 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
         >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -157,7 +157,7 @@
         </a>
         <a
             href="/orders"
-            class="flex flex-col items-center justify-center gap-0.5 px-6 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 transition-colors"
+            class="flex flex-col items-center justify-center gap-0.5 px-6 py-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 transition-colors"
         >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
@@ -167,9 +167,9 @@
     </nav>
 
     <!-- New Order Modal -->
-    <div id="new-order-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-slate-950/75 flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+    <div id="new-order-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 dark:bg-slate-900/75 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between shrink-0">
                 <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Новый заказ</h2>
                 <button id="close-new-order-btn" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
             </div>
@@ -177,19 +177,19 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Клиент *</label>
-                        <input id="no-client-name" type="text" required placeholder="ООО «Ромашка»" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500">
+                        <input id="no-client-name" type="text" required placeholder="ООО «Ромашка»" class="w-full px-3 py-2 bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg focus:outline-none focus:border-indigo-400">
                     </div>
                     <div>
                         <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">ИНН (опционально)</label>
-                        <input id="no-client-inn" type="text" maxlength="12" placeholder="7700000000" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500">
+                        <input id="no-client-inn" type="text" maxlength="12" placeholder="7700000000" class="w-full px-3 py-2 bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg focus:outline-none focus:border-indigo-400">
                     </div>
                     <div>
                         <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Склад *</label>
-                        <select id="no-warehouse" required class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500"></select>
+                        <select id="no-warehouse" required class="w-full px-3 py-2 bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg focus:outline-none focus:border-indigo-400"></select>
                     </div>
                     <div>
                         <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Тип оплаты</label>
-                        <select id="no-payment-type" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500">
+                        <select id="no-payment-type" class="w-full px-3 py-2 bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg focus:outline-none focus:border-indigo-400">
                             <option value="prepay">Предоплата</option>
                             <option value="postpay" selected>Постоплата</option>
                             <option value="mixed">Частичная</option>
@@ -197,21 +197,21 @@
                     </div>
                     <div>
                         <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Срок оплаты (дней)</label>
-                        <input id="no-term-days" type="number" min="0" value="" placeholder="0" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500">
+                        <input id="no-term-days" type="number" min="0" value="" placeholder="0" class="w-full px-3 py-2 bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg focus:outline-none focus:border-indigo-400">
                     </div>
                     <div>
                         <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Тип дней</label>
-                        <select id="no-term-type" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500">
+                        <select id="no-term-type" class="w-full px-3 py-2 bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-lg focus:outline-none focus:border-indigo-400">
                             <option value="working" selected>Рабочие дни</option>
                             <option value="calendar">Календарные дни</option>
                         </select>
                     </div>
                 </div>
 
-                <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+                <div class="pt-2 border-t border-slate-200/80 dark:border-slate-700/80">
                     <div class="flex items-center justify-between mb-2">
                         <span class="font-semibold text-slate-800 dark:text-slate-200">Позиции заказа</span>
-                        <button id="add-item-row-btn" type="button" class="px-2.5 py-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition-colors">
+                        <button id="add-item-row-btn" type="button" class="px-2.5 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-lg transition-colors">
                             + Добавить позицию
                         </button>
                     </div>
@@ -221,18 +221,18 @@
                     </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
-                    <button id="cancel-new-order-btn" type="button" class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg">Отмена</button>
-                    <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg">Создать заказ</button>
+                <div class="pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex justify-end gap-2">
+                    <button id="cancel-new-order-btn" type="button" class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg">Отмена</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600/90 dark:bg-indigo-500/80 hover:bg-indigo-600 dark:hover:bg-indigo-500 rounded-lg">Создать заказ</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Order Detail Drawer -->
-    <div id="order-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-slate-950/75 flex justify-end">
-        <div class="bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 w-full md:max-w-2xl h-full flex flex-col shadow-2xl overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+    <div id="order-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/40 dark:bg-slate-900/75 flex justify-end">
+        <div class="bg-white dark:bg-slate-800/95 border-l border-slate-200/80 dark:border-slate-700/80 w-full md:max-w-2xl h-full flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between shrink-0">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <h2 id="drawer-order-number" class="text-base font-bold text-slate-900 dark:text-slate-100"></h2>
@@ -283,7 +283,7 @@
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <div id="dr-dates-summary" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
-                        <button id="save-conditions-btn" type="button" class="px-3 py-1.5 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg transition-colors">
+                        <button id="save-conditions-btn" type="button" class="px-3 py-1.5 text-xs font-medium text-white bg-slate-800 dark:bg-indigo-500/80 hover:bg-slate-700 dark:hover:bg-indigo-500 rounded-lg transition-colors">
                             Сохранить условия
                         </button>
                     </div>
@@ -314,7 +314,7 @@
                         <span id="drawer-payment-summary" class="font-semibold text-slate-900 dark:text-slate-100"></span>
                     </div>
                     <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div id="drawer-payment-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                        <div id="drawer-payment-bar" class="h-full bg-emerald-400/80 transition-all duration-300" style="width: 0%"></div>
                     </div>
 
                     <div id="drawer-payments-list" class="space-y-1.5"></div>
@@ -330,7 +330,7 @@
                         </select>
                         <div class="flex gap-2">
                             <input id="pay-comment" type="text" placeholder="Комментарий" class="w-full px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
-                            <button type="submit" class="px-3 py-1.5 font-medium text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shrink-0">
+                            <button type="submit" class="px-3 py-1.5 font-medium text-white bg-emerald-600/85 hover:bg-emerald-600 rounded-lg shrink-0">
                                 + Внести оплату
                             </button>
                         </div>
@@ -351,13 +351,30 @@
     </div>
 
     <script>
+        const isEmbedded = window.self !== window.top || new URLSearchParams(window.location.search).get('embed') === '1';
+        if (isEmbedded) {
+            const desktopNav = document.getElementById('desktop-nav');
+            const mobileNav = document.getElementById('mobile-nav');
+            const ordersMain = document.getElementById('orders-main');
+            if (desktopNav) {
+                desktopNav.classList.add('hidden');
+                desktopNav.classList.remove('md:flex');
+            }
+            if (mobileNav) {
+                mobileNav.classList.add('hidden');
+            }
+            if (ordersMain) {
+                ordersMain.classList.remove('pb-20');
+            }
+        }
+
         const STATUSES = [
             { key: 'received', label: 'Получен в работу', dot: 'bg-slate-400' },
-            { key: 'prepared', label: 'Подготовлен', dot: 'bg-sky-500' },
-            { key: 'shipped', label: 'Отправлен', dot: 'bg-indigo-500' },
-            { key: 'revision', label: 'На доработку', dot: 'bg-amber-500' },
-            { key: 'delivered', label: 'Доставлен', dot: 'bg-teal-500' },
-            { key: 'paid', label: 'Оплачен', dot: 'bg-emerald-500' },
+            { key: 'prepared', label: 'Подготовлен', dot: 'bg-sky-400' },
+            { key: 'shipped', label: 'Отправлен', dot: 'bg-indigo-400' },
+            { key: 'revision', label: 'На доработку', dot: 'bg-amber-400' },
+            { key: 'delivered', label: 'Доставлен', dot: 'bg-teal-400' },
+            { key: 'paid', label: 'Оплачен', dot: 'bg-emerald-400' },
         ];
         const STATUS_MAP = Object.fromEntries(STATUSES.map(s => [s.key, s]));
 
@@ -373,8 +390,8 @@
         function updateArchiveToggleBtn() {
             archiveToggleBtn.setAttribute('aria-pressed', includeArchived ? 'true' : 'false');
             archiveToggleBtn.className = includeArchived
-                ? 'px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer relative z-10 bg-blue-600 border-blue-600 text-white hover:bg-blue-500'
-                : 'px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer relative z-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700';
+                ? 'px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer relative z-10 bg-indigo-600/90 dark:bg-indigo-500/80 border-indigo-600/90 dark:border-indigo-500/80 text-white hover:bg-indigo-600 dark:hover:bg-indigo-500'
+                : 'px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer relative z-10 bg-white dark:bg-slate-800 border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700';
         }
         updateArchiveToggleBtn();
         archiveToggleBtn.addEventListener('click', () => {
@@ -389,11 +406,29 @@
             const isDark = document.documentElement.classList.contains('dark');
             themeToggleBtn.textContent = isDark ? '☀️' : '🌙';
         }
+        function applyTheme(isDark) {
+            document.documentElement.classList.toggle('dark', isDark);
+            updateThemeIcon();
+        }
         updateThemeIcon();
         themeToggleBtn.addEventListener('click', () => {
             const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('chat_theme', isDark ? 'dark' : 'light');
+            const theme = isDark ? 'dark' : 'light';
+            localStorage.setItem('chat_theme', theme);
             updateThemeIcon();
+            if (window.parent !== window) {
+                window.parent.postMessage({ type: 'theme-change', theme }, '*');
+            }
+        });
+        window.addEventListener('message', (e) => {
+            if (e.data && e.data.type === 'theme-change') {
+                applyTheme(e.data.theme === 'dark');
+            }
+        });
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'chat_theme') {
+                applyTheme(e.newValue === 'dark');
+            }
         });
 
         function formatMoney(val) {
@@ -421,9 +456,9 @@
             if (!order.payment_due_date || isPaid || order.days_left === null) return '';
             const unit = order.payment_term_type === 'calendar' ? 'кал. дн.' : 'раб. дн.';
             if (order.days_left < 0) {
-                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">Просрочка ${Math.abs(order.days_left)} дн.</span>`;
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-50/90 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/50">Просрочка ${Math.abs(order.days_left)} дн.</span>`;
             }
-            return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Осталось ${order.days_left} ${unit}</span>`;
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/50">Осталось ${order.days_left} ${unit}</span>`;
         }
 
         async function loadWarehouses() {
@@ -484,22 +519,22 @@
                 const colSum = colOrders.reduce((acc, o) => acc + Number(o.total_amount || 0), 0);
 
                 const colEl = document.createElement('div');
-                colEl.className = 'w-[255px] min-w-[255px] lg:w-auto lg:min-w-0 shrink-0 flex flex-col bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden h-full transition-shadow';
+                colEl.className = 'w-[255px] min-w-[255px] lg:w-auto lg:min-w-0 shrink-0 flex flex-col bg-slate-100/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/80 rounded-xl overflow-hidden h-full transition-shadow';
                 colEl.dataset.status = st.key;
 
                 colEl.addEventListener('dragover', (e) => {
                     e.preventDefault();
                     e.dataTransfer.dropEffect = 'move';
-                    colEl.classList.add('ring-2', 'ring-blue-500');
+                    colEl.classList.add('ring-2', 'ring-indigo-400/80');
                 });
                 colEl.addEventListener('dragleave', (e) => {
                     if (!colEl.contains(e.relatedTarget)) {
-                        colEl.classList.remove('ring-2', 'ring-blue-500');
+                        colEl.classList.remove('ring-2', 'ring-indigo-400/80');
                     }
                 });
                 colEl.addEventListener('drop', async (e) => {
                     e.preventDefault();
-                    colEl.classList.remove('ring-2', 'ring-blue-500');
+                    colEl.classList.remove('ring-2', 'ring-indigo-400/80');
                     const idStr = e.dataTransfer.getData('text/plain') || (draggedOrderId ? String(draggedOrderId) : '');
                     const orderId = Number(idStr);
                     if (!orderId) return;
@@ -521,11 +556,11 @@
                 });
 
                 colEl.innerHTML = `
-                    <div class="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2 shrink-0">
+                    <div class="px-3 py-2.5 border-b border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800/90 flex items-center justify-between gap-2 shrink-0">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="w-2 h-2 rounded-full ${st.dot} shrink-0"></span>
                             <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${st.label}</span>
-                            <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${colOrders.length}</span>
+                            <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${colOrders.length}</span>
                         </div>
                         <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 shrink-0">${formatMoney(colSum)}</span>
                     </div>
@@ -539,7 +574,7 @@
                     colOrders.forEach(order => {
                         const card = document.createElement('div');
                         card.draggable = true;
-                        card.className = 'p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm hover:border-blue-400 dark:hover:border-blue-500 cursor-grab active:cursor-grabbing transition-colors space-y-1.5';
+                        card.className = 'p-3 bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 rounded-xl shadow-sm hover:border-indigo-300 dark:hover:border-indigo-500/60 cursor-grab active:cursor-grabbing transition-colors space-y-1.5';
                         card.addEventListener('dragstart', (e) => {
                             draggedOrderId = order.id;
                             e.dataTransfer.effectAllowed = 'move';
@@ -554,12 +589,12 @@
 
                         card.innerHTML = `
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400">${escapeHtml(order.order_number)}</span>
+                                <span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(order.order_number)}</span>
                                 <span class="text-[10px] text-slate-400">${order.items_count} поз.</span>
                             </div>
                             <div class="text-[11px] font-semibold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(order.client_name)}</div>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="px-2 py-0.5 text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md">${escapeHtml(order.warehouse_name || 'Склад')}</span>
+                                <span class="px-2 py-0.5 text-[10px] font-medium bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 rounded-md">${escapeHtml(order.warehouse_name || 'Склад')}</span>
                                 ${renderDeadlineBadge(order)}
                             </div>
                             <div class="pt-0.5 space-y-1">
@@ -567,8 +602,8 @@
                                     <span class="text-slate-500 dark:text-slate-400">Оплата</span>
                                     <span class="font-semibold text-slate-800 dark:text-slate-200">${formatMoney(order.paid_amount)} / ${formatMoney(order.total_amount)}</span>
                                 </div>
-                                <div class="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                                    <div class="h-full bg-emerald-500" style="width: ${order.payment_progress}%"></div>
+                                <div class="w-full h-1 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-400/80" style="width: ${order.payment_progress}%"></div>
                                 </div>
                             </div>
                         `;
@@ -593,7 +628,7 @@
                 tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors';
                 tr.addEventListener('click', () => openDrawer(order.id));
                 tr.innerHTML = `
-                    <td class="px-4 py-3 font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">${escapeHtml(order.order_number)}</td>
+                    <td class="px-4 py-3 font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">${escapeHtml(order.order_number)}</td>
                     <td class="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">${escapeHtml(order.client_name)}</td>
                     <td class="px-4 py-3 whitespace-nowrap">
                         <span class="inline-flex items-center gap-1.5">
@@ -606,7 +641,7 @@
                     <td class="px-4 py-3 whitespace-nowrap">
                         <div class="font-medium">${formatMoney(order.paid_amount)} / ${formatMoney(order.total_amount)}</div>
                         <div class="w-24 h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-1">
-                            <div class="h-full bg-emerald-500" style="width: ${order.payment_progress}%"></div>
+                            <div class="h-full bg-emerald-400/80" style="width: ${order.payment_progress}%"></div>
                         </div>
                     </td>
                     <td class="px-4 py-3 whitespace-nowrap">${renderDeadlineBadge(order) || '—'}</td>
@@ -763,8 +798,8 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = isActive
-                    ? 'px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white shadow-sm'
-                    : 'px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors';
+                    ? 'px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600/90 dark:bg-indigo-500/80 text-white shadow-sm'
+                    : 'px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors';
                 btn.textContent = st.label;
                 btn.addEventListener('click', async () => {
                     if (isActive) return;
