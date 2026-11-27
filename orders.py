@@ -483,6 +483,24 @@ class ExternalOrderStatusResponse(BaseModel):
     )
 
 
+class ExternalManagerResponse(BaseModel):
+    id: str = Field(..., description="Уникальный ID сотрудника (используется как assignee_id)")
+    name: str = Field(..., description="Отображаемое имя сотрудника")
+    email: Optional[str] = Field(default=None, description="Email сотрудника")
+    role: str = Field(..., description="Роль сотрудника в CRM")
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "id": "9a7a4d8d-db92-4def-b77f-88923c654044",
+                "name": "ТЕСТ Менеджер",
+                "email": "manager@example.com",
+                "role": "manager",
+            }
+        }
+    )
+
+
 def _generate_order_number(db: Session) -> str:
     max_id = db.query(func.max(Order.id)).scalar() or 0
     order_number = f"ORD-{max_id + 1:04d}"
@@ -1157,3 +1175,32 @@ def get_external_order_status(
         days_left=metrics["days_left"],
         is_overdue=metrics["is_overdue"],
     )
+
+
+@external_router.get(
+    "/managers",
+    summary="Получить список менеджеров и их ID",
+    response_model=list[ExternalManagerResponse],
+)
+def list_external_managers(
+    db: Session = Depends(get_db),
+    _: str = Depends(require_api_key),
+):
+    rows = db.execute(
+        text(
+            "SELECT id, display_name, email, role "
+            "FROM users "
+            "WHERE active = TRUE AND archived = FALSE "
+            "ORDER BY display_name ASC"
+        )
+    ).mappings().all()
+
+    return [
+        ExternalManagerResponse(
+            id=row["id"],
+            name=row["display_name"],
+            email=row["email"] or None,
+            role=row["role"],
+        )
+        for row in rows
+    ]
