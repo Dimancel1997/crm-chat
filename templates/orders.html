@@ -13,57 +13,84 @@
     <script>
         tailwind.config = { darkMode: 'class' };
     </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
 </head>
 <body class="bg-[#eef2f6] dark:bg-slate-900 text-slate-700 dark:text-slate-100 h-[100dvh] w-full max-w-full overflow-hidden flex flex-col antialiased">
     <!-- Top Bar -->
     <header class="bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700/80 shrink-0">
-        <div class="px-3 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <h1 class="text-base md:text-lg font-bold tracking-tight text-slate-700 dark:text-slate-100">Заказы</h1>
+        <div class="px-3 md:px-6 py-2.5 lg:py-3 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-2 lg:gap-3">
+            <div class="flex items-center justify-between lg:justify-start gap-3 min-w-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <h1 class="text-base md:text-lg font-bold tracking-tight text-slate-700 dark:text-slate-100">Заказы</h1>
 
-                <div class="inline-flex bg-slate-200/60 dark:bg-slate-900/60 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700/80">
-                    <button
-                        id="view-kanban-btn"
-                        type="button"
-                        class="px-2.5 py-1 text-xs font-medium rounded-md bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-100 shadow-sm transition-colors"
-                    >
-                        Канбан
-                    </button>
-                    <button
-                        id="view-list-btn"
-                        type="button"
-                        class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 transition-colors"
-                    >
-                        Список
-                    </button>
+                    <div class="hidden lg:flex bg-slate-200/60 dark:bg-slate-900/60 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700/80">
+                        <button
+                            id="view-kanban-btn"
+                            type="button"
+                            class="px-2.5 py-1 text-xs font-medium rounded-md bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-100 shadow-sm transition-colors"
+                        >
+                            Канбан
+                        </button>
+                        <button
+                            id="view-list-btn"
+                            type="button"
+                            class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 transition-colors"
+                        >
+                            Список
+                        </button>
+                    </div>
                 </div>
+
+                <button
+                    id="mobile-new-order-btn"
+                    type="button"
+                    class="lg:hidden px-2.5 py-1.5 text-xs font-semibold text-white bg-indigo-500/90 dark:bg-indigo-500/80 hover:bg-indigo-600 dark:hover:bg-indigo-500 rounded-lg transition-colors shrink-0"
+                >
+                    + Заказ
+                </button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 flex-1 justify-end">
+            <div class="flex flex-wrap items-center gap-2 lg:flex-1 lg:justify-end">
                 <input
                     id="search-input"
                     type="text"
                     placeholder="Поиск по номеру или клиенту..."
-                    class="w-full sm:w-56 px-3 py-1.5 text-xs bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-100 placeholder-slate-400 rounded-lg focus:outline-none focus:border-indigo-400"
+                    class="flex-1 lg:flex-none lg:w-56 px-3 py-1.5 text-xs bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-100 placeholder-slate-400 rounded-lg focus:outline-none focus:border-indigo-400"
                 >
-                <select
-                    id="warehouse-filter"
-                    class="px-2.5 py-1.5 text-xs bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-100 rounded-lg focus:outline-none focus:border-indigo-400"
-                >
-                    <option value="">Все склады</option>
-                </select>
                 <button
-                    id="archive-toggle-btn"
+                    id="mobile-filters-btn"
                     type="button"
-                    aria-pressed="false"
-                    class="px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer relative z-10 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                    aria-expanded="false"
+                    class="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white/80 dark:bg-slate-900/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shrink-0"
                 >
-                    Архив оплаченных
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                    <span>Фильтры</span>
                 </button>
+                <div id="mobile-filters-panel" class="hidden lg:flex w-full lg:w-auto items-center gap-2 pt-1 lg:pt-0">
+                    <select
+                        id="warehouse-filter"
+                        class="flex-1 lg:flex-none px-2.5 py-1.5 text-xs bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-100 rounded-lg focus:outline-none focus:border-indigo-400"
+                    >
+                        <option value="">Все склады</option>
+                    </select>
+                    <button
+                        id="archive-toggle-btn"
+                        type="button"
+                        aria-pressed="false"
+                        class="px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer relative z-10 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                    >
+                        Архив оплаченных
+                    </button>
+                </div>
                 <button
                     id="new-order-btn"
                     type="button"
-                    class="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-500/90 dark:bg-indigo-500/80 hover:bg-indigo-600 dark:hover:bg-indigo-500 rounded-lg transition-colors shrink-0"
+                    class="hidden lg:inline-flex px-3 py-1.5 text-xs font-semibold text-white bg-indigo-500/90 dark:bg-indigo-500/80 hover:bg-indigo-600 dark:hover:bg-indigo-500 rounded-lg transition-colors shrink-0"
                 >
                     + Новый заказ
                 </button>
@@ -71,11 +98,11 @@
                     id="theme-toggle-btn"
                     type="button"
                     title="Переключить тему"
-                    class="p-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-lg transition-colors"
+                    class="hidden lg:inline-flex p-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-lg transition-colors"
                 >
                     🌙
                 </button>
-                <div class="hidden sm:flex items-center gap-2 pl-1 border-l border-slate-200 dark:border-slate-700/80">
+                <div class="hidden lg:flex items-center gap-2 pl-1 border-l border-slate-200 dark:border-slate-700/80">
                     <div class="w-7 h-7 rounded-full bg-slate-700 dark:bg-indigo-500/80 text-white text-xs font-semibold flex items-center justify-center shrink-0">
                         {{ current_user.display_name[:1]|upper }}
                     </div>
@@ -84,7 +111,7 @@
                 <a
                     id="logout-link"
                     href="/logout"
-                    class="px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                    class="hidden lg:inline-flex px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
                 >
                     Выйти
                 </a>
@@ -118,9 +145,15 @@
 
         <!-- Workspace -->
         <main id="orders-main" class="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden pb-20 md:pb-0">
+            <!-- Mobile Orders Feed (< lg) -->
+            <div id="mobile-orders-view" class="flex flex-col flex-1 min-h-0 overflow-hidden px-3 pt-2.5 lg:hidden">
+                <div id="mobile-status-tabs" class="flex overflow-x-auto gap-1.5 pb-2 no-scrollbar shrink-0"></div>
+                <div id="mobile-orders-list" class="flex-1 overflow-y-auto flex flex-col gap-2.5 pb-20"></div>
+            </div>
+
             <!-- Kanban View -->
-            <div id="kanban-view" class="flex-1 overflow-x-auto lg:overflow-x-hidden overflow-y-hidden p-4">
-                <div id="kanban-board" class="flex flex-row lg:grid lg:grid-cols-5 gap-3 h-full min-w-max lg:min-w-0 lg:w-full"></div>
+            <div id="kanban-view" class="hidden lg:block flex-1 overflow-x-auto lg:overflow-x-hidden overflow-y-hidden p-4">
+                <div id="kanban-board" class="hidden lg:grid lg:grid-cols-5 gap-3 h-full min-w-max lg:min-w-0 lg:w-full"></div>
             </div>
 
             <!-- List View -->
@@ -390,10 +423,22 @@
         let warehouses = [];
         let orders = [];
         let currentView = 'kanban';
+        let mobileActiveStatus = 'all';
         let includeArchived = localStorage.getItem('orders_include_archived') === 'true';
         let activeOrderId = null;
         let activeOrder = null;
         let draggedOrderId = null;
+
+        const mobileFiltersBtn = document.getElementById('mobile-filters-btn');
+        const mobileFiltersPanel = document.getElementById('mobile-filters-panel');
+        if (mobileFiltersBtn && mobileFiltersPanel) {
+            mobileFiltersBtn.addEventListener('click', () => {
+                const isOpen = !mobileFiltersPanel.classList.contains('hidden');
+                mobileFiltersPanel.classList.toggle('hidden', isOpen);
+                mobileFiltersPanel.classList.toggle('flex', !isOpen);
+                mobileFiltersBtn.setAttribute('aria-expanded', !isOpen ? 'true' : 'false');
+            });
+        }
 
         const archiveToggleBtn = document.getElementById('archive-toggle-btn');
         function updateArchiveToggleBtn() {
@@ -505,6 +550,7 @@
         }
 
         function renderOrders() {
+            renderMobileOrders();
             if (currentView === 'kanban') {
                 renderKanban();
             } else {
@@ -512,12 +558,95 @@
             }
         }
 
+        const MOBILE_STATUS_TABS = [
+            { key: 'all', label: 'Все' },
+            { key: 'received', label: 'В работе' },
+            { key: 'prepared', label: 'Подготовлен' },
+            { key: 'shipped', label: 'Отправлен' },
+            { key: 'revision', label: 'На доработку' },
+            { key: 'delivered', label: 'Доставлен' },
+            { key: 'paid', label: 'Оплачен', archivedOnly: true },
+        ];
+
+        function renderMobileOrders() {
+            const tabsEl = document.getElementById('mobile-status-tabs');
+            const listEl = document.getElementById('mobile-orders-list');
+            if (!tabsEl || !listEl) return;
+
+            if (!includeArchived && mobileActiveStatus === 'paid') {
+                mobileActiveStatus = 'all';
+            }
+
+            const visibleTabs = MOBILE_STATUS_TABS.filter(t => !t.archivedOnly || includeArchived);
+            tabsEl.innerHTML = '';
+            visibleTabs.forEach(tab => {
+                const count = tab.key === 'all'
+                    ? orders.length
+                    : orders.filter(o => o.status === tab.key).length;
+                const isActive = mobileActiveStatus === tab.key;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isActive
+                    ? 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full bg-indigo-600/90 dark:bg-indigo-500/80 text-white shadow-sm shrink-0 transition-colors'
+                    : 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 shrink-0 transition-colors';
+                btn.innerHTML = `<span>${tab.label}</span><span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">${count}</span>`;
+                btn.addEventListener('click', () => {
+                    mobileActiveStatus = tab.key;
+                    renderMobileOrders();
+                });
+                tabsEl.appendChild(btn);
+            });
+
+            const filteredOrders = mobileActiveStatus === 'all'
+                ? orders
+                : orders.filter(o => o.status === mobileActiveStatus);
+
+            listEl.innerHTML = '';
+            if (filteredOrders.length === 0) {
+                listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-10">Заказы не найдены</div>';
+                return;
+            }
+
+            filteredOrders.forEach(order => {
+                const st = STATUS_MAP[order.status] || { label: order.status, dot: 'bg-slate-400' };
+                const card = document.createElement('div');
+                card.className = 'p-3 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 rounded-xl shadow-sm active:scale-[0.99] cursor-pointer transition-all space-y-2';
+                card.addEventListener('click', () => openDrawer(order.id));
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-indigo-500 dark:text-indigo-400">${escapeHtml(order.order_number)}</span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-200/60 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>
+                            <span>${st.label}</span>
+                        </span>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(order.client_name)}</div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 text-[10px] font-medium bg-slate-200/60 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 rounded-md">${escapeHtml(order.warehouse_name || 'Склад')}</span>
+                            ${renderDeadlineBadge(order)}
+                        </div>
+                    </div>
+                    <div class="pt-0.5 space-y-1">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-slate-500 dark:text-slate-400">Оплата (${order.payment_progress}%)</span>
+                            <span class="font-semibold text-slate-800 dark:text-slate-100">${formatMoney(order.paid_amount)} / ${formatMoney(order.total_amount)}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-200/80 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full bg-emerald-400/80" style="width: ${order.payment_progress}%"></div>
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
         function renderKanban() {
             const board = document.getElementById('kanban-board');
             board.innerHTML = '';
             board.className = includeArchived
-                ? 'flex flex-row lg:grid lg:grid-cols-6 gap-3 h-full min-w-max lg:min-w-0 lg:w-full'
-                : 'flex flex-row lg:grid lg:grid-cols-5 gap-3 h-full min-w-max lg:min-w-0 lg:w-full';
+                ? 'hidden lg:grid lg:grid-cols-6 gap-3 h-full min-w-max lg:min-w-0 lg:w-full'
+                : 'hidden lg:grid lg:grid-cols-5 gap-3 h-full min-w-max lg:min-w-0 lg:w-full';
 
             const visibleStatuses = includeArchived
                 ? STATUSES
@@ -667,13 +796,15 @@
             const kanbanEl = document.getElementById('kanban-view');
             const listEl = document.getElementById('list-view');
             if (view === 'kanban') {
-                kanbanEl.classList.remove('hidden');
+                kanbanEl.classList.add('hidden', 'lg:block');
                 listEl.classList.add('hidden');
+                listEl.classList.remove('lg:block');
                 viewKanbanBtn.className = 'px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm transition-colors';
                 viewListBtn.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors';
             } else {
-                listEl.classList.remove('hidden');
+                listEl.classList.add('hidden', 'lg:block');
                 kanbanEl.classList.add('hidden');
+                kanbanEl.classList.remove('lg:block');
                 viewListBtn.className = 'px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm transition-colors';
                 viewKanbanBtn.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors';
             }
@@ -725,12 +856,14 @@
             recalcModalTotal();
         }
 
-        document.getElementById('new-order-btn').addEventListener('click', () => {
+        function openNewOrderModal() {
             document.getElementById('new-order-form').reset();
             itemsContainer.innerHTML = '';
             addItemRow();
             newOrderModal.classList.remove('hidden');
-        });
+        }
+        document.getElementById('new-order-btn').addEventListener('click', openNewOrderModal);
+        document.getElementById('mobile-new-order-btn').addEventListener('click', openNewOrderModal);
         document.getElementById('close-new-order-btn').addEventListener('click', () => newOrderModal.classList.add('hidden'));
         document.getElementById('cancel-new-order-btn').addEventListener('click', () => newOrderModal.classList.add('hidden'));
         document.getElementById('add-item-row-btn').addEventListener('click', addItemRow);
