@@ -10,12 +10,14 @@ from database import Base, get_db, SessionLocal, engine
 from models import User, Warehouse
 from orders import router as orders_router
 from chat import router as chat_router, manager, get_current_user
+from admin import router as admin_router
 
 os.makedirs("uploads", exist_ok=True)
 
 app = FastAPI()
 app.include_router(orders_router)
 app.include_router(chat_router)
+app.include_router(admin_router)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 templates = Jinja2Templates(directory="templates")
 
