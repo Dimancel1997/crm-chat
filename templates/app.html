@@ -130,14 +130,6 @@
             <span>Админка</span>
         </button>
         {% endif %}
-        <button
-            type="button"
-            id="app-theme-toggle-mobile"
-            class="app-theme-toggle flex flex-col items-center justify-center gap-0.5 px-3 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors"
-        >
-            <span class="app-theme-icon text-base leading-5">🌙</span>
-            <span>Тема</span>
-        </button>
         <a
             href="/logout"
             class="flex flex-col items-center justify-center gap-0.5 px-3 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
@@ -194,8 +186,8 @@
         function updateThemeIcons() {
             const isDark = document.documentElement.classList.contains('dark');
             const icon = isDark ? '☀️' : '🌙';
-            document.getElementById('app-theme-toggle-desktop').textContent = icon;
-            document.querySelector('#app-theme-toggle-mobile .app-theme-icon').textContent = icon;
+            const desktopBtn = document.getElementById('app-theme-toggle-desktop');
+            if (desktopBtn) desktopBtn.textContent = icon;
         }
 
         function broadcastThemeToFrames(theme) {
