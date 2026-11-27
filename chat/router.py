@@ -1,55 +1,25 @@
-import os
-import uuid
 from datetime import timezone
-from fastapi import APIRouter, Request, Form, Depends, WebSocket, WebSocketDisconnect, HTTPException, UploadFile, File
+from fastapi import APIRouter, Request, Depends, HTTPException
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload, aliased
 
-from database import get_db, SessionLocal
-from models import User, Message, Organization, OrganizationGrant, Chat, ChatMember, ChatContact, MessageAttachment
+from database import get_db
+from models import (
+    User,
+    Message,
+    Organization,
+    OrganizationGrant,
+    Chat,
+    ChatMember,
+    ChatContact,
+    MessageAttachment,
+)
 
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
-
-
-class ConnectionManager:
-    def __init__(self):
-        self.active_connections: dict[str, list[WebSocket]] = {}
-
-    async def connect(self, user_id: str, websocket: WebSocket) -> bool:
-        await websocket.accept()
-        is_first = user_id not in self.active_connections
-        self.active_connections.setdefault(user_id, []).append(websocket)
-        return is_first
-
-    def disconnect(self, user_id: str, websocket: WebSocket) -> bool:
-        sockets = self.active_connections.get(user_id)
-        if not sockets:
-            return False
-        if websocket in sockets:
-            sockets.remove(websocket)
-        if not sockets:
-            self.active_connections.pop(user_id, None)
-            return True
-        return False
-
-    async def send_to_user(self, user_id: str, message: dict):
-        sockets = list(self.active_connections.get(user_id, []))
-        for websocket in sockets:
-            try:
-                await websocket.send_json(message)
-            except Exception:
-                self.disconnect(user_id, websocket)
-
-    async def broadcast(self, data: dict):
-        for user_id in list(self.active_connections.keys()):
-            await self.send_to_user(user_id, data)
-
-
-manager = ConnectionManager()
 
 
 def get_current_user(request: Request, db: Session) -> User | None:
@@ -358,6 +328,8 @@ def get_chat_members(
     request: Request,
     db: Session = Depends(get_db),
 ):
+    from chat.ws import manager
+
     user = get_current_user(request, db)
     if not user:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -597,92 +569,6 @@ def get_chat_messages(
     ]
 
 
-@router.post("/api/chats/{chat_id}/upload")
-async def upload_chat_file(
-    chat_id: int,
-    request: Request,
-    file: UploadFile = File(...),
-    text: str = Form(""),
-    db: Session = Depends(get_db),
-):
-    user = get_current_user(request, db)
-    if not user:
-        raise HTTPException(status_code=401, detail="Not authenticated")
-
-    membership = (
-        db.query(ChatMember)
-        .filter(ChatMember.chat_id == chat_id, ChatMember.user_id == user.id)
-        .first()
-    )
-    if not membership:
-        raise HTTPException(status_code=403, detail="Access denied")
-
-    content = await file.read()
-    file_size = len(content)
-    if file_size > 25 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Размер файла превышает лимит 25 МБ")
-
-    if file.filename and file.filename.strip():
-        original_name = os.path.basename(file.filename.strip())
-    elif file.content_type and file.content_type.startswith("image/"):
-        original_name = f"pasted_{uuid.uuid4().hex[:8]}.png"
-    else:
-        original_name = "file.bin"
-
-    saved_name = f"{uuid.uuid4().hex}_{original_name}"
-    file_path = os.path.join("uploads", saved_name)
-    with open(file_path, "wb") as f:
-        f.write(content)
-
-    clean_text = text.strip() or None
-    msg = Message(chat_id=chat_id, sender_id=user.id, text=clean_text)
-    db.add(msg)
-    db.flush()
-
-    attachment = MessageAttachment(
-        message_id=msg.id,
-        file_name=original_name,
-        file_url=f"/uploads/{saved_name}",
-        mime_type=file.content_type or "application/octet-stream",
-        file_size=file_size,
-    )
-    db.add(attachment)
-    db.commit()
-    db.refresh(msg)
-    db.refresh(attachment)
-
-    member_ids = [
-        m.user_id
-        for m in db.query(ChatMember.user_id)
-        .filter(ChatMember.chat_id == chat_id)
-        .all()
-    ]
-    payload = {
-        "type": "message",
-        "id": msg.id,
-        "chat_id": chat_id,
-        "sender_id": msg.sender_id,
-        "sender_name": user.display_name,
-        "sender_company": get_user_company(db, user.id),
-        "text": msg.text,
-        "attachments": [
-            {
-                "id": attachment.id,
-                "file_name": attachment.file_name,
-                "file_url": attachment.file_url,
-                "mime_type": attachment.mime_type,
-                "file_size": attachment.file_size,
-            }
-        ],
-        "created_at": format_timestamp(msg.created_at),
-    }
-
-    for member_id in member_ids:
-        await manager.send_to_user(member_id, payload)
-
-    return {"status": "ok", "message_id": msg.id}
-
-
 @router.get("/api/users")
 def list_users(
     request: Request,
@@ -794,120 +680,3 @@ def remove_contact(
     db.commit()
 
     return {"status": "ok", "is_contact": False}
-
-
-@router.websocket("/ws")
-async def websocket_endpoint(websocket: WebSocket):
-    uid = websocket.cookies.get("user_id")
-    if not uid:
-        await websocket.close(code=1008)
-        return
-
-    db = SessionLocal()
-    try:
-        user = (
-            db.query(User)
-            .filter(User.id == uid, User.active == True, User.archived == False)
-            .first()
-        )
-        sender_company = get_user_company(db, uid) if user else "Без компании"
-    finally:
-        db.close()
-
-    if not user:
-        await websocket.close(code=1008)
-        return
-
-    sender_name = user.display_name
-    is_first = await manager.connect(uid, websocket)
-
-    try:
-        await websocket.send_json(
-            {"type": "online_list", "user_ids": list(manager.active_connections.keys())}
-        )
-        if is_first:
-            await manager.broadcast({"type": "status", "user_id": uid, "online": True})
-
-        while True:
-            data = await websocket.receive_json()
-            try:
-                chat_id = int(data["chat_id"])
-            except (KeyError, TypeError, ValueError):
-                continue
-
-            if data.get("type") == "typing":
-                db = SessionLocal()
-                try:
-                    membership = (
-                        db.query(ChatMember)
-                        .filter(ChatMember.chat_id == chat_id, ChatMember.user_id == uid)
-                        .first()
-                    )
-                    if not membership:
-                        continue
-                    member_ids = [
-                        m.user_id
-                        for m in db.query(ChatMember.user_id)
-                        .filter(ChatMember.chat_id == chat_id, ChatMember.user_id != uid)
-                        .all()
-                    ]
-                finally:
-                    db.close()
-
-                typing_payload = {
-                    "type": "typing",
-                    "chat_id": int(chat_id),
-                    "user_id": str(uid),
-                    "user_name": sender_name,
-                }
-                for member_id in member_ids:
-                    await manager.send_to_user(member_id, typing_payload)
-                continue
-
-            text = str(data.get("text", "")).strip()
-            if not text:
-                continue
-
-            db = SessionLocal()
-            try:
-                membership = (
-                    db.query(ChatMember)
-                    .filter(ChatMember.chat_id == chat_id, ChatMember.user_id == uid)
-                    .first()
-                )
-                if not membership:
-                    continue
-
-                msg = Message(chat_id=chat_id, sender_id=uid, text=text)
-                db.add(msg)
-                db.commit()
-                db.refresh(msg)
-
-                member_ids = [
-                    m.user_id
-                    for m in db.query(ChatMember.user_id)
-                    .filter(ChatMember.chat_id == chat_id)
-                    .all()
-                ]
-                payload = {
-                    "type": "message",
-                    "id": msg.id,
-                    "chat_id": chat_id,
-                    "sender_id": msg.sender_id,
-                    "sender_name": sender_name,
-                    "sender_company": sender_company,
-                    "text": msg.text,
-                    "attachments": [],
-                    "created_at": format_timestamp(msg.created_at),
-                }
-            finally:
-                db.close()
-
-            for member_id in member_ids:
-                await manager.send_to_user(member_id, payload)
-    except WebSocketDisconnect:
-        pass
-    finally:
-        is_offline = manager.disconnect(uid, websocket)
-        if is_offline:
-            await manager.broadcast({"type": "status", "user_id": uid, "online": False})
