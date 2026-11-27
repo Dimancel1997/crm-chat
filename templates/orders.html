@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказы — CRM</title>
+    <script>
+        if (localStorage.getItem('chat_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+    </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 h-[100dvh] w-full max-w-full overflow-hidden flex flex-col antialiased">
+    <!-- Top Bar -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0">
+        <div class="px-3 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <h1 class="text-base md:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">Заказы</h1>
+
+                <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <button
+                        id="view-kanban-btn"
+                        type="button"
+                        class="px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm transition-colors"
+                    >
+                        Канбан
+                    </button>
+                    <button
+                        id="view-list-btn"
+                        type="button"
+                        class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                    >
+                        Список
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 flex-1 justify-end">
+                <input
+                    id="search-input"
+                    type="text"
+                    placeholder="Поиск по номеру или клиенту..."
+                    class="w-full sm:w-56 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 rounded-lg focus:outline-none focus:border-blue-500"
+                >
+                <select
+                    id="warehouse-filter"
+                    class="px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:border-blue-500"
+                >
+                    <option value="">Все склады</option>
+                </select>
+                <button
+                    id="archive-toggle-btn"
+                    type="button"
+                    aria-pressed="false"
+                    class="px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer relative z-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                >
+                    Архив оплаченных
+                </button>
+                <button
+                    id="new-order-btn"
+                    type="button"
+                    class="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors shrink-0"
+                >
+                    + Новый заказ
+                </button>
+                <button
+                    id="theme-toggle-btn"
+                    type="button"
+                    title="Переключить тему"
+                    class="p-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                >
+                    🌙
+                </button>
+                <div class="hidden sm:flex items-center gap-2 pl-1 border-l border-slate-200 dark:border-slate-800">
+                    <div class="w-7 h-7 rounded-full bg-slate-900 dark:bg-blue-600 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                        {{ current_user.display_name[:1]|upper }}
+                    </div>
+                    <span class="text-xs font-medium text-slate-700 dark:text-slate-200 max-w-[120px] truncate">{{ current_user.display_name }}</span>
+                </div>
+                <a
+                    href="/logout"
+                    class="px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                >
+                    Выйти
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content + Left Nav -->
+    <div class="flex-1 flex flex-row min-h-0 w-full max-w-full overflow-hidden">
+        <!-- Desktop Bitrix24 Rail -->
+        <nav class="hidden md:flex w-14 shrink-0 border-r border-slate-800 bg-slate-900 text-slate-300 flex-col items-center py-4 gap-4">
+            <a
+                href="/"
+                title="Чаты"
+                class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition-colors"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+            </a>
+            <a
+                href="/orders"
+                title="Заказы"
+                class="w-10 h-10 flex items-center justify-center bg-blue-600 text-white rounded-xl transition-colors"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                </svg>
+            </a>
+        </nav>
+
+        <!-- Workspace -->
+        <main class="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden pb-20 md:pb-0">
+            <!-- Kanban View -->
+            <div id="kanban-view" class="flex-1 overflow-x-auto lg:overflow-x-hidden overflow-y-hidden p-4">
+                <div id="kanban-board" class="flex flex-row lg:grid lg:grid-cols-5 gap-3 h-full min-w-max lg:min-w-0 lg:w-full"></div>
+            </div>
+
+            <!-- List View -->
+            <div id="list-view" class="hidden flex-1 overflow-auto p-4">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                <th class="px-4 py-3 font-semibold">Номер</th>
+                                <th class="px-4 py-3 font-semibold">Клиент</th>
+                                <th class="px-4 py-3 font-semibold">Статус</th>
+                                <th class="px-4 py-3 font-semibold">Склад</th>
+                                <th class="px-4 py-3 font-semibold">Позиции</th>
+                                <th class="px-4 py-3 font-semibold">Оплата</th>
+                                <th class="px-4 py-3 font-semibold">Срок</th>
+                            </tr>
+                        </thead>
+                        <tbody id="list-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Bottom Floating Navigation -->
+    <nav class="md:hidden fixed bottom-4 left-4 right-4 z-30 flex justify-around items-center h-14 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md shadow-lg border border-slate-200/80 dark:border-slate-700/80">
+        <a
+            href="/"
+            class="flex flex-col items-center justify-center gap-0.5 px-6 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            <span>Чаты</span>
+        </a>
+        <a
+            href="/orders"
+            class="flex flex-col items-center justify-center gap-0.5 px-6 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 transition-colors"
+        >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+            </svg>
+            <span>Заказы</span>
+        </a>
+    </nav>
+
+    <!-- New Order Modal -->
+    <div id="new-order-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-slate-950/75 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Новый заказ</h2>
+                <button id="close-new-order-btn" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
+            </div>
+            <form id="new-order-form" class="p-5 overflow-y-auto space-y-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Клиент *</label>
+                        <input id="no-client-name" type="text" required placeholder="ООО «Ромашка»" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">ИНН (опционально)</label>
+                        <input id="no-client-inn" type="text" maxlength="12" placeholder="7700000000" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Склад *</label>
+                        <select id="no-warehouse" required class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500"></select>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Тип оплаты</label>
+                        <select id="no-payment-type" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500">
+                            <option value="prepay">Предоплата</option>
+                            <option value="postpay" selected>Постоплата</option>
+                            <option value="mixed">Частичная</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Срок оплаты (дней)</label>
+                        <input id="no-term-days" type="number" min="0" value="" placeholder="0" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Тип дней</label>
+                        <select id="no-term-type" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-500">
+                            <option value="working" selected>Рабочие дни</option>
+                            <option value="calendar">Календарные дни</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">Позиции заказа</span>
+                        <button id="add-item-row-btn" type="button" class="px-2.5 py-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition-colors">
+                            + Добавить позицию
+                        </button>
+                    </div>
+                    <div id="no-items-container" class="space-y-2"></div>
+                    <div class="mt-3 flex justify-end text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        Итого: <span id="no-total-preview" class="ml-1.5">0 ₽</span>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                    <button id="cancel-new-order-btn" type="button" class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg">Отмена</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg">Создать заказ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Detail Drawer -->
+    <div id="order-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-slate-950/75 flex justify-end">
+        <div class="bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 w-full md:max-w-2xl h-full flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h2 id="drawer-order-number" class="text-base font-bold text-slate-900 dark:text-slate-100"></h2>
+                        <span id="drawer-client-name" class="text-sm text-slate-600 dark:text-slate-300 truncate"></span>
+                    </div>
+                    <p id="drawer-client-inn" class="text-xs text-slate-400 mt-0.5"></p>
+                </div>
+                <button id="close-drawer-btn" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg text-xl leading-none">&times;</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+                <!-- Clickable Status Bar -->
+                <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Статус заказа</div>
+                    <div id="drawer-status-bar" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Conditions & Warehouse -->
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">Условия и склад</span>
+                        <div id="drawer-deadline-info" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Склад</label>
+                            <select id="dr-warehouse" class="w-full px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Тип оплаты</label>
+                            <select id="dr-payment-type" class="w-full px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
+                                <option value="prepay">Предоплата</option>
+                                <option value="postpay">Постоплата</option>
+                                <option value="mixed">Частичная</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Срок оплаты (дней)</label>
+                            <input id="dr-term-days" type="number" min="0" class="w-full px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Тип дней</label>
+                            <select id="dr-term-type" class="w-full px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
+                                <option value="working">Рабочие дни</option>
+                                <option value="calendar">Календарные дни</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div id="dr-dates-summary" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
+                        <button id="save-conditions-btn" type="button" class="px-3 py-1.5 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg transition-colors">
+                            Сохранить условия
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Items -->
+                <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Позиции</div>
+                    <div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                                    <th class="px-3 py-2 font-medium">Наименование</th>
+                                    <th class="px-3 py-2 font-medium text-right">Кол-во</th>
+                                    <th class="px-3 py-2 font-medium text-right">Цена</th>
+                                    <th class="px-3 py-2 font-medium text-right">Сумма</th>
+                                </tr>
+                            </thead>
+                            <tbody id="drawer-items-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Payment Cycle -->
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">Цикл оплат</span>
+                        <span id="drawer-payment-summary" class="font-semibold text-slate-900 dark:text-slate-100"></span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="drawer-payment-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <div id="drawer-payments-list" class="space-y-1.5"></div>
+
+                    <form id="add-payment-form" class="pt-2 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input id="pay-amount" type="number" step="0.01" min="0.01" value="" required placeholder="Сумма ₽" class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
+                        <select id="pay-stage" required class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
+                            <option value="Предоплата 50%" selected>Предоплата 50%</option>
+                            <option value="Предоплата">Предоплата</option>
+                            <option value="Частичная оплата">Частичная оплата</option>
+                            <option value="Финальная оплата">Финальная оплата</option>
+                            <option value="Полная оплата 100%">Полная оплата 100%</option>
+                        </select>
+                        <div class="flex gap-2">
+                            <input id="pay-comment" type="text" placeholder="Комментарий" class="w-full px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
+                            <button type="submit" class="px-3 py-1.5 font-medium text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shrink-0">
+                                + Внести оплату
+                            </button>
+                        </div>
+                    </form>
+                    <p id="pay-error" class="hidden text-xs text-red-600 dark:text-red-400 mt-1"></p>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 bg-slate-50 dark:bg-slate-900">
+                <button id="delete-order-btn" type="button" class="px-3 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors">
+                    Удалить заказ
+                </button>
+                <button id="drawer-done-btn" type="button" class="px-4 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STATUSES = [
+            { key: 'received', label: 'Получен в работу', dot: 'bg-slate-400' },
+            { key: 'prepared', label: 'Подготовлен', dot: 'bg-sky-500' },
+            { key: 'shipped', label: 'Отправлен', dot: 'bg-indigo-500' },
+            { key: 'revision', label: 'На доработку', dot: 'bg-amber-500' },
+            { key: 'delivered', label: 'Доставлен', dot: 'bg-teal-500' },
+            { key: 'paid', label: 'Оплачен', dot: 'bg-emerald-500' },
+        ];
+        const STATUS_MAP = Object.fromEntries(STATUSES.map(s => [s.key, s]));
+
+        let warehouses = [];
+        let orders = [];
+        let currentView = 'kanban';
+        let includeArchived = localStorage.getItem('orders_include_archived') === 'true';
+        let activeOrderId = null;
+        let activeOrder = null;
+        let draggedOrderId = null;
+
+        const archiveToggleBtn = document.getElementById('archive-toggle-btn');
+        function updateArchiveToggleBtn() {
+            archiveToggleBtn.setAttribute('aria-pressed', includeArchived ? 'true' : 'false');
+            archiveToggleBtn.className = includeArchived
+                ? 'px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer relative z-10 bg-blue-600 border-blue-600 text-white hover:bg-blue-500'
+                : 'px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer relative z-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700';
+        }
+        updateArchiveToggleBtn();
+        archiveToggleBtn.addEventListener('click', () => {
+            includeArchived = !includeArchived;
+            localStorage.setItem('orders_include_archived', includeArchived ? 'true' : 'false');
+            updateArchiveToggleBtn();
+            loadOrders();
+        });
+
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        function updateThemeIcon() {
+            const isDark = document.documentElement.classList.contains('dark');
+            themeToggleBtn.textContent = isDark ? '☀️' : '🌙';
+        }
+        updateThemeIcon();
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('chat_theme', isDark ? 'dark' : 'light');
+            updateThemeIcon();
+        });
+
+        function formatMoney(val) {
+            return Number(val || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
+        }
+
+        function formatDate(isoStr) {
+            if (!isoStr) return '—';
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return isoStr;
+            return d.toLocaleDateString('ru-RU');
+        }
+
+        function escapeHtml(str) {
+            if (str == null) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderDeadlineBadge(order) {
+            const isPaid = order.status === 'paid' || (order.total_amount > 0 && order.paid_amount >= order.total_amount);
+            if (!order.payment_due_date || isPaid || order.days_left === null) return '';
+            const unit = order.payment_term_type === 'calendar' ? 'кал. дн.' : 'раб. дн.';
+            if (order.days_left < 0) {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">Просрочка ${Math.abs(order.days_left)} дн.</span>`;
+            }
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Осталось ${order.days_left} ${unit}</span>`;
+        }
+
+        async function loadWarehouses() {
+            const res = await fetch('/api/warehouses');
+            if (!res.ok) return;
+            warehouses = await res.json();
+
+            const filterSel = document.getElementById('warehouse-filter');
+            const newOrderSel = document.getElementById('no-warehouse');
+            const drawerSel = document.getElementById('dr-warehouse');
+
+            filterSel.innerHTML = '<option value="">Все склады</option>';
+            newOrderSel.innerHTML = '';
+            drawerSel.innerHTML = '';
+
+            warehouses.forEach(w => {
+                filterSel.insertAdjacentHTML('beforeend', `<option value="${w.id}">${escapeHtml(w.name)}</option>`);
+                newOrderSel.insertAdjacentHTML('beforeend', `<option value="${w.id}">${escapeHtml(w.name)}</option>`);
+                drawerSel.insertAdjacentHTML('beforeend', `<option value="${w.id}">${escapeHtml(w.name)}</option>`);
+            });
+        }
+
+        async function loadOrders() {
+            const params = new URLSearchParams();
+            const search = document.getElementById('search-input').value.trim();
+            const warehouseId = document.getElementById('warehouse-filter').value;
+            if (search) params.set('search', search);
+            if (warehouseId) params.set('warehouse_id', warehouseId);
+            params.set('include_archived', includeArchived ? 'true' : 'false');
+
+            const res = await fetch('/api/orders?' + params.toString(), { cache: 'no-store' });
+            if (!res.ok) return;
+            orders = await res.json();
+            renderOrders();
+        }
+
+        function renderOrders() {
+            if (currentView === 'kanban') {
+                renderKanban();
+            } else {
+                renderList();
+            }
+        }
+
+        function renderKanban() {
+            const board = document.getElementById('kanban-board');
+            board.innerHTML = '';
+            board.className = includeArchived
+                ? 'flex flex-row lg:grid lg:grid-cols-6 gap-3 h-full min-w-max lg:min-w-0 lg:w-full'
+                : 'flex flex-row lg:grid lg:grid-cols-5 gap-3 h-full min-w-max lg:min-w-0 lg:w-full';
+
+            const visibleStatuses = includeArchived
+                ? STATUSES
+                : STATUSES.filter(st => st.key !== 'paid');
+
+            visibleStatuses.forEach(st => {
+                const colOrders = orders.filter(o => o.status === st.key);
+                const colSum = colOrders.reduce((acc, o) => acc + Number(o.total_amount || 0), 0);
+
+                const colEl = document.createElement('div');
+                colEl.className = 'w-[255px] min-w-[255px] lg:w-auto lg:min-w-0 shrink-0 flex flex-col bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden h-full transition-shadow';
+                colEl.dataset.status = st.key;
+
+                colEl.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    colEl.classList.add('ring-2', 'ring-blue-500');
+                });
+                colEl.addEventListener('dragleave', (e) => {
+                    if (!colEl.contains(e.relatedTarget)) {
+                        colEl.classList.remove('ring-2', 'ring-blue-500');
+                    }
+                });
+                colEl.addEventListener('drop', async (e) => {
+                    e.preventDefault();
+                    colEl.classList.remove('ring-2', 'ring-blue-500');
+                    const idStr = e.dataTransfer.getData('text/plain') || (draggedOrderId ? String(draggedOrderId) : '');
+                    const orderId = Number(idStr);
+                    if (!orderId) return;
+                    const order = orders.find(o => o.id === orderId);
+                    if (!order || order.status === st.key) return;
+
+                    const res = await fetch(`/api/orders/${orderId}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: st.key }),
+                    });
+                    if (res.ok) {
+                        const updated = await res.json();
+                        await loadOrders();
+                        if (activeOrderId === orderId) {
+                            renderDrawer(updated);
+                        }
+                    }
+                });
+
+                colEl.innerHTML = `
+                    <div class="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2 shrink-0">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2 h-2 rounded-full ${st.dot} shrink-0"></span>
+                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${st.label}</span>
+                            <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${colOrders.length}</span>
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 shrink-0">${formatMoney(colSum)}</span>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-2.5 space-y-2.5"></div>
+                `;
+
+                const listContainer = colEl.querySelector('.overflow-y-auto');
+                if (colOrders.length === 0) {
+                    listContainer.innerHTML = '<div class="text-center text-[11px] text-slate-400 py-6">Нет заказов</div>';
+                } else {
+                    colOrders.forEach(order => {
+                        const card = document.createElement('div');
+                        card.draggable = true;
+                        card.className = 'p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm hover:border-blue-400 dark:hover:border-blue-500 cursor-grab active:cursor-grabbing transition-colors space-y-1.5';
+                        card.addEventListener('dragstart', (e) => {
+                            draggedOrderId = order.id;
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', String(order.id));
+                            card.classList.add('opacity-50');
+                        });
+                        card.addEventListener('dragend', () => {
+                            draggedOrderId = null;
+                            card.classList.remove('opacity-50');
+                        });
+                        card.addEventListener('click', () => openDrawer(order.id));
+
+                        card.innerHTML = `
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400">${escapeHtml(order.order_number)}</span>
+                                <span class="text-[10px] text-slate-400">${order.items_count} поз.</span>
+                            </div>
+                            <div class="text-[11px] font-semibold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(order.client_name)}</div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md">${escapeHtml(order.warehouse_name || 'Склад')}</span>
+                                ${renderDeadlineBadge(order)}
+                            </div>
+                            <div class="pt-0.5 space-y-1">
+                                <div class="flex items-center justify-between text-[10px]">
+                                    <span class="text-slate-500 dark:text-slate-400">Оплата</span>
+                                    <span class="font-semibold text-slate-800 dark:text-slate-200">${formatMoney(order.paid_amount)} / ${formatMoney(order.total_amount)}</span>
+                                </div>
+                                <div class="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-500" style="width: ${order.payment_progress}%"></div>
+                                </div>
+                            </div>
+                        `;
+                        listContainer.appendChild(card);
+                    });
+                }
+
+                board.appendChild(colEl);
+            });
+        }
+
+        function renderList() {
+            const tbody = document.getElementById('list-tbody');
+            tbody.innerHTML = '';
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Заказы не найдены</td></tr>';
+                return;
+            }
+            orders.forEach(order => {
+                const st = STATUS_MAP[order.status] || { label: order.status, dot: 'bg-slate-400' };
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors';
+                tr.addEventListener('click', () => openDrawer(order.id));
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">${escapeHtml(order.order_number)}</td>
+                    <td class="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">${escapeHtml(order.client_name)}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full ${st.dot}"></span>
+                            <span>${st.label}</span>
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">${escapeHtml(order.warehouse_name || '')}</td>
+                    <td class="px-4 py-3 text-slate-600 dark:text-slate-300">${order.items_count}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <div class="font-medium">${formatMoney(order.paid_amount)} / ${formatMoney(order.total_amount)}</div>
+                        <div class="w-24 h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-1">
+                            <div class="h-full bg-emerald-500" style="width: ${order.payment_progress}%"></div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap">${renderDeadlineBadge(order) || '—'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // View switching
+        const viewKanbanBtn = document.getElementById('view-kanban-btn');
+        const viewListBtn = document.getElementById('view-list-btn');
+        function setView(view) {
+            currentView = view;
+            const kanbanEl = document.getElementById('kanban-view');
+            const listEl = document.getElementById('list-view');
+            if (view === 'kanban') {
+                kanbanEl.classList.remove('hidden');
+                listEl.classList.add('hidden');
+                viewKanbanBtn.className = 'px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm transition-colors';
+                viewListBtn.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors';
+            } else {
+                listEl.classList.remove('hidden');
+                kanbanEl.classList.add('hidden');
+                viewListBtn.className = 'px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm transition-colors';
+                viewKanbanBtn.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors';
+            }
+            renderOrders();
+        }
+        viewKanbanBtn.addEventListener('click', () => setView('kanban'));
+        viewListBtn.addEventListener('click', () => setView('list'));
+
+        // Filters
+        let searchTimer = null;
+        document.getElementById('search-input').addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(loadOrders, 250);
+        });
+        document.getElementById('warehouse-filter').addEventListener('change', loadOrders);
+
+        // New Order Modal
+        const newOrderModal = document.getElementById('new-order-modal');
+        const itemsContainer = document.getElementById('no-items-container');
+
+        function recalcModalTotal() {
+            let total = 0;
+            itemsContainer.querySelectorAll('.item-row').forEach(row => {
+                const qty = parseInt(row.querySelector('.item-qty').value, 10) || 0;
+                const price = parseFloat(row.querySelector('.item-price').value) || 0;
+                total += qty * price;
+            });
+            document.getElementById('no-total-preview').textContent = formatMoney(total);
+        }
+
+        function addItemRow() {
+            const row = document.createElement('div');
+            row.className = 'item-row grid grid-cols-12 gap-2 items-center';
+            row.innerHTML = `
+                <input type="text" required placeholder="Название товара" class="item-name col-span-6 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
+                <input type="number" min="1" value="1" required placeholder="Кол-во" class="item-qty col-span-2 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
+                <input type="number" min="0" step="0.01" value="" required placeholder="0" class="item-price col-span-3 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
+                <button type="button" class="remove-item-btn col-span-1 text-slate-400 hover:text-red-500 text-base leading-none">&times;</button>
+            `;
+            row.querySelector('.item-qty').addEventListener('input', recalcModalTotal);
+            row.querySelector('.item-price').addEventListener('input', recalcModalTotal);
+            row.querySelector('.remove-item-btn').addEventListener('click', () => {
+                if (itemsContainer.querySelectorAll('.item-row').length > 1) {
+                    row.remove();
+                    recalcModalTotal();
+                }
+            });
+            itemsContainer.appendChild(row);
+            recalcModalTotal();
+        }
+
+        document.getElementById('new-order-btn').addEventListener('click', () => {
+            document.getElementById('new-order-form').reset();
+            itemsContainer.innerHTML = '';
+            addItemRow();
+            newOrderModal.classList.remove('hidden');
+        });
+        document.getElementById('close-new-order-btn').addEventListener('click', () => newOrderModal.classList.add('hidden'));
+        document.getElementById('cancel-new-order-btn').addEventListener('click', () => newOrderModal.classList.add('hidden'));
+        document.getElementById('add-item-row-btn').addEventListener('click', addItemRow);
+
+        document.getElementById('new-order-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const items = [];
+            itemsContainer.querySelectorAll('.item-row').forEach(row => {
+                const name = row.querySelector('.item-name').value.trim();
+                const quantity = parseInt(row.querySelector('.item-qty').value, 10) || 1;
+                const unit_price = parseFloat(row.querySelector('.item-price').value) || 0;
+                if (name) items.push({ name, quantity, unit_price });
+            });
+
+            const payload = {
+                client_name: document.getElementById('no-client-name').value.trim(),
+                client_inn: document.getElementById('no-client-inn').value.trim() || null,
+                warehouse_id: Number(document.getElementById('no-warehouse').value),
+                payment_type: document.getElementById('no-payment-type').value,
+                payment_term_days: parseInt(document.getElementById('no-term-days').value, 10) || 0,
+                payment_term_type: document.getElementById('no-term-type').value,
+                items,
+            };
+
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            if (res.ok) {
+                newOrderModal.classList.add('hidden');
+                await loadOrders();
+            } else {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || 'Ошибка при создании заказа');
+            }
+        });
+
+        // Order Detail Drawer
+        const drawerBackdrop = document.getElementById('order-drawer-backdrop');
+
+        function closeDrawer() {
+            drawerBackdrop.classList.add('hidden');
+            activeOrderId = null;
+            activeOrder = null;
+            renderOrders();
+        }
+        document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+        document.getElementById('drawer-done-btn').addEventListener('click', closeDrawer);
+        drawerBackdrop.addEventListener('click', (e) => {
+            if (e.target === drawerBackdrop) closeDrawer();
+        });
+
+        async function openDrawer(orderId) {
+            activeOrderId = orderId;
+            const res = await fetch(`/api/orders/${orderId}`);
+            if (!res.ok) return;
+            const order = await res.json();
+            renderDrawer(order);
+            drawerBackdrop.classList.remove('hidden');
+        }
+
+        function renderDrawer(order) {
+            activeOrder = order;
+            document.getElementById('drawer-order-number').textContent = order.order_number;
+            document.getElementById('drawer-client-name').textContent = order.client_name;
+            document.getElementById('drawer-client-inn').textContent = order.client_inn ? `ИНН: ${order.client_inn}` : '';
+
+            // Status bar
+            const statusBar = document.getElementById('drawer-status-bar');
+            statusBar.innerHTML = '';
+            STATUSES.forEach(st => {
+                const isActive = order.status === st.key;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isActive
+                    ? 'px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white shadow-sm'
+                    : 'px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors';
+                btn.textContent = st.label;
+                btn.addEventListener('click', async () => {
+                    if (isActive) return;
+                    const res = await fetch(`/api/orders/${order.id}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: st.key }),
+                    });
+                    if (res.ok) {
+                        const updated = await res.json();
+                        const idx = orders.findIndex(o => o.id === updated.id);
+                        if (idx !== -1) {
+                            orders[idx] = { ...orders[idx], ...updated, items_count: (updated.items || []).length };
+                            renderOrders();
+                        }
+                        renderDrawer(updated);
+                        await loadOrders();
+                    }
+                });
+                statusBar.appendChild(btn);
+            });
+
+            // Conditions
+            document.getElementById('dr-warehouse').value = order.warehouse_id;
+            document.getElementById('dr-payment-type').value = order.payment_type;
+            document.getElementById('dr-term-days').value = order.payment_term_days;
+            document.getElementById('dr-term-type').value = order.payment_term_type;
+
+            document.getElementById('drawer-deadline-info').innerHTML = renderDeadlineBadge(order);
+            const parts = [];
+            if (order.delivered_at) parts.push(`Доставлен: ${formatDate(order.delivered_at)}`);
+            if (order.payment_due_date) parts.push(`Дедлайн оплаты: ${formatDate(order.payment_due_date)}`);
+            document.getElementById('dr-dates-summary').textContent = parts.join(' • ') || 'Дата доставки не задана';
+
+            // Items
+            const itemsTbody = document.getElementById('drawer-items-tbody');
+            itemsTbody.innerHTML = '';
+            if (order.items.length === 0) {
+                itemsTbody.innerHTML = '<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Позиций нет</td></tr>';
+            } else {
+                order.items.forEach(item => {
+                    const rowSum = item.quantity * item.unit_price;
+                    itemsTbody.insertAdjacentHTML('beforeend', `
+                        <tr>
+                            <td class="px-3 py-2 text-slate-800 dark:text-slate-200">${escapeHtml(item.name)}</td>
+                            <td class="px-3 py-2 text-right">${item.quantity}</td>
+                            <td class="px-3 py-2 text-right">${formatMoney(item.unit_price)}</td>
+                            <td class="px-3 py-2 text-right font-medium">${formatMoney(rowSum)}</td>
+                        </tr>
+                    `);
+                });
+            }
+
+            // Payments
+            document.getElementById('drawer-payment-summary').textContent = `${formatMoney(order.paid_amount)} / ${formatMoney(order.total_amount)} (${order.payment_progress}%)`;
+            document.getElementById('drawer-payment-bar').style.width = `${order.payment_progress}%`;
+
+            const paymentsList = document.getElementById('drawer-payments-list');
+            paymentsList.innerHTML = '';
+            if (order.payments.length === 0) {
+                paymentsList.innerHTML = '<div class="text-slate-400 text-[11px]">Платежей пока нет</div>';
+            } else {
+                order.payments.forEach(p => {
+                    paymentsList.insertAdjacentHTML('beforeend', `
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="min-w-0">
+                                <div class="font-medium text-slate-800 dark:text-slate-200">${escapeHtml(p.stage)}</div>
+                                ${p.comment ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(p.comment)}</div>` : ''}
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="font-semibold text-emerald-600 dark:text-emerald-400">+${formatMoney(p.amount)}</div>
+                                <div class="text-[10px] text-slate-400">${formatDate(p.paid_at)}</div>
+                            </div>
+                        </div>
+                    `);
+                });
+            }
+
+            applyPaymentStageSuggestion();
+        }
+
+        function showPayError(msg) {
+            const errEl = document.getElementById('pay-error');
+            if (!msg) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            } else {
+                errEl.textContent = msg;
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function applyPaymentStageSuggestion() {
+            showPayError('');
+            if (!activeOrder) return;
+            const stage = document.getElementById('pay-stage').value;
+            const amountInput = document.getElementById('pay-amount');
+            const total = Number(activeOrder.total_amount || 0);
+            const remaining = Number(activeOrder.remaining_amount || 0);
+
+            if (stage === 'Предоплата 50%') {
+                const suggested = Math.round(total * 0.5 * 100) / 100;
+                amountInput.value = suggested > 0 ? suggested : '';
+            } else if (stage === 'Финальная оплата' || stage === 'Полная оплата 100%') {
+                amountInput.value = remaining > 0 ? remaining : '';
+            } else {
+                amountInput.value = '';
+            }
+        }
+
+        document.getElementById('pay-stage').addEventListener('change', applyPaymentStageSuggestion);
+
+        document.getElementById('save-conditions-btn').addEventListener('click', async () => {
+            if (!activeOrderId) return;
+            const payload = {
+                warehouse_id: Number(document.getElementById('dr-warehouse').value),
+                payment_type: document.getElementById('dr-payment-type').value,
+                payment_term_days: Number(document.getElementById('dr-term-days').value || 0),
+                payment_term_type: document.getElementById('dr-term-type').value,
+            };
+            const res = await fetch(`/api/orders/${activeOrderId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            if (res.ok) {
+                const updated = await res.json();
+                renderDrawer(updated);
+                await loadOrders();
+            }
+        });
+
+        document.getElementById('add-payment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!activeOrderId || !activeOrder) return;
+            showPayError('');
+
+            const amount = parseFloat(document.getElementById('pay-amount').value) || 0;
+            const stage = document.getElementById('pay-stage').value.trim();
+            const total = Number(activeOrder.total_amount || 0);
+            const remaining = Number(activeOrder.remaining_amount || 0);
+
+            if (amount <= 0) {
+                showPayError('Сумма оплаты должна быть больше 0');
+                return;
+            }
+            if (stage === 'Предоплата 50%' && total > 0) {
+                const minAmount = Math.round(total * 0.5 * 100) / 100;
+                if (amount < minAmount) {
+                    showPayError(`Для этапа «Предоплата 50%» сумма должна быть не меньше ${minAmount} ₽`);
+                    return;
+                }
+            }
+            if (stage === 'Полная оплата 100%' && total > 0) {
+                if (amount < remaining) {
+                    showPayError(`Для этапа «Полная оплата 100%» сумма должна быть не меньше остатка (${remaining} ₽)`);
+                    return;
+                }
+            }
+
+            const payload = {
+                amount,
+                stage,
+                comment: document.getElementById('pay-comment').value.trim() || null,
+            };
+            const res = await fetch(`/api/orders/${activeOrderId}/payments`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            if (res.ok) {
+                document.getElementById('add-payment-form').reset();
+                const updated = await res.json();
+                const idx = orders.findIndex(o => o.id === updated.id);
+                if (idx !== -1) {
+                    orders[idx] = { ...orders[idx], ...updated, items_count: (updated.items || []).length };
+                    renderOrders();
+                }
+                renderDrawer(updated);
+                await loadOrders();
+            } else {
+                const err = await res.json().catch(() => ({}));
+                showPayError(err.detail || 'Ошибка при добавлении платежа');
+            }
+        });
+
+        document.getElementById('delete-order-btn').addEventListener('click', async () => {
+            if (!activeOrderId) return;
+            if (!confirm('Удалить этот заказ?')) return;
+            const res = await fetch(`/api/orders/${activeOrderId}`, { method: 'DELETE' });
+            if (res.ok) {
+                closeDrawer();
+                await loadOrders();
+            }
+        });
+
+        (async () => {
+            await loadWarehouses();
+            await loadOrders();
+        })();
+    </script>
+</body>
+</html>

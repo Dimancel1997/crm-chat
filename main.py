@@ -9,24 +9,40 @@ from pydantic import BaseModel
 from sqlalchemy import func, or_, text
 from sqlalchemy.orm import Session, joinedload, aliased
 
-from database import get_db, SessionLocal, engine
-from models import User, Message, Organization, OrganizationGrant, Chat, ChatMember, ChatContact, MessageAttachment
+from database import Base, get_db, SessionLocal, engine
+from models import User, Message, Organization, OrganizationGrant, Chat, ChatMember, ChatContact, MessageAttachment, Warehouse
+from orders import router as orders_router
 
 os.makedirs("uploads", exist_ok=True)
 
 app = FastAPI()
+app.include_router(orders_router)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 templates = Jinja2Templates(directory="templates")
 
 
 @app.on_event("startup")
 def run_startup_migrations():
+    Base.metadata.create_all(bind=engine)
     with engine.begin() as conn:
         conn.execute(
             text(
                 "ALTER TABLE chats ADD COLUMN IF NOT EXISTS created_by VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL"
             )
         )
+    db = SessionLocal()
+    try:
+        if db.query(Warehouse).count() == 0:
+            db.add_all(
+                [
+                    Warehouse(name="Основной склад"),
+                    Warehouse(name="Склад Москва"),
+                    Warehouse(name="Склад Стерлитамак"),
+                ]
+            )
+            db.commit()
+    finally:
+        db.close()
 
 
 class ConnectionManager:
@@ -234,6 +250,21 @@ def chat_page(request: Request, db: Session = Depends(get_db)):
             "role_name": role_name,
             "company_name": company_name,
             "users": users,
+        },
+    )
+
+
+@app.get("/orders")
+def orders_page(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse(url="/login", status_code=303)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="orders.html",
+        context={
+            "current_user": user,
         },
     )
 

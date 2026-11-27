@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 from database import Base
 
@@ -96,3 +96,54 @@ class MessageAttachment(Base):
     mime_type = Column(String(100), nullable=False)
     file_size = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class Warehouse(Base):
+    __tablename__ = "warehouses"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(200), unique=True, nullable=False)
+    address = Column(String(500), nullable=True)
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id = Column(Integer, primary_key=True, index=True)
+    order_number = Column(String(50), unique=True, nullable=False)
+    client_name = Column(String(255), nullable=False)
+    client_inn = Column(String(12), nullable=True)
+    warehouse_id = Column(Integer, ForeignKey("warehouses.id"), nullable=False)
+    manager_id = Column(String(36), nullable=True)
+    status = Column(String(30), nullable=False, default="received")
+    total_amount = Column(Float, nullable=False, default=0.0)
+    payment_type = Column(String(20), nullable=False, default="postpay")
+    payment_term_days = Column(Integer, nullable=False, default=0)
+    payment_term_type = Column(String(20), nullable=False, default="working")
+    delivered_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    warehouse = relationship("Warehouse")
+    items = relationship("OrderItem", cascade="all, delete-orphan")
+    payments = relationship("OrderPayment", cascade="all, delete-orphan")
+
+
+class OrderItem(Base):
+    __tablename__ = "order_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    order_id = Column(Integer, ForeignKey("orders.id", ondelete="CASCADE"), nullable=False)
+    name = Column(String(255), nullable=False)
+    quantity = Column(Integer, nullable=False, default=1)
+    unit_price = Column(Float, nullable=False)
+
+
+class OrderPayment(Base):
+    __tablename__ = "order_payments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    order_id = Column(Integer, ForeignKey("orders.id", ondelete="CASCADE"), nullable=False)
+    amount = Column(Float, nullable=False)
+    stage = Column(String(100), nullable=False)
+    paid_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    comment = Column(String(500), nullable=True)
